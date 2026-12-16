@@ -1,825 +1,150 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SUNNY ACRES — ฟาร์มอบอุ่น · ปลูก กาชา ขาย</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%237ec850'/><path d='M50 80V46' stroke='%232f7a3a' stroke-width='7' stroke-linecap='round'/><ellipse cx='31' cy='52' rx='15' ry='8' fill='%233f9a4a' transform='rotate(-25 31 52)'/><ellipse cx='69' cy='46' rx='15' ry='8' fill='%2358b368' transform='rotate(25 69 46)'/><circle cx='50' cy='30' r='13' fill='%23ff9f43'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --grass:#7ec850; --grass2:#6ab843; --grass3:#8fd45c;
-  --wood:#a9713f; --wood2:#8a5a33; --wood3:#6b4325;
-  --soil:#6b4a2c; --soil2:#57391f;
-  --cream:#f7ecd4; --parch:#f2e3c2; --parch2:#e6d2a8;
-  --ink:#4a3524; --ink2:#6b5138;
-  --leaf:#3f9a4a; --leaf2:#58b368;
-  --roof:#d97b4f; --roof2:#c06a41;
-  --rar-c:#58b368; --rar-r:#ff9f43; --rar-l:#ff5d8f;
-  --sky:#dff0c8;
-  --shadow:0 10px 26px rgba(74,53,36,.28);
-}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{height:100vh;height:100dvh;overflow:hidden;background:var(--grass2);color:var(--ink);
-  font-family:'Noto Sans Thai',system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
-button,select{font-family:inherit;font-size:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none}
-::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--parch2)}
-::-webkit-scrollbar-thumb{background:var(--wood);border-radius:8px;border:2px solid var(--parch2)}
-*{scrollbar-width:thin;scrollbar-color:var(--wood) var(--parch2)}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
-#flash{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,240,.95),transparent 65%)}
-
-/* HUD — ป้ายไม้ */
-#hud{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:9px;padding:8px 12px;flex-wrap:wrap;
-  background:linear-gradient(180deg,#8a5a33,#6b4325);border-bottom:4px solid var(--wood3);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#hud::after{content:'';position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 26px)}
-.brand{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.brand b{font-size:16px;letter-spacing:1px;color:var(--cream);text-shadow:0 2px 0 rgba(0,0,0,.3)}
-.brand span{font-size:9.5px;color:#e6c9a8;display:block;letter-spacing:.5px}
-.chip{display:flex;flex-direction:column;gap:2px;padding:5px 11px;border-radius:10px;min-width:0;
-  background:var(--parch);border:2px solid var(--wood2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.2)}
-.chip .lab{font-size:8.5px;letter-spacing:1.2px;color:var(--ink2);font-family:'IBM Plex Mono';text-transform:uppercase}
-.chip .val{font-family:'IBM Plex Mono';font-weight:700;font-size:16px;line-height:1;display:flex;align-items:center;gap:5px;color:var(--ink)}
-#coinChip .val{color:#b0690a}
-#coinChip.bump .val{animation:bump .3s}
-@keyframes bump{50%{transform:scale(1.2)}}
-.bar{height:5px;border-radius:3px;background:rgba(74,53,36,.25);overflow:hidden;min-width:70px}
-.bar i{display:block;height:100%;width:0;border-radius:3px;transition:width .25s}
-#dayBar i{background:#4a90d9}#seasonBar i{background:linear-gradient(90deg,var(--leaf2),#ffd76a)}#xpBar i{background:#c06ec4}
-#dayChip.warn{background:#ffd9d9;border-color:#c0392b;animation:wp 1s infinite}
-@keyframes wp{50%{box-shadow:0 0 0 3px rgba(192,57,43,.25)}}
-#dayChip.warn .val{color:#c0392b}
-.sub{font-size:10px;color:var(--ink2);font-family:'IBM Plex Mono'}
-.spacer{flex:1}
-.ctrls{display:flex;gap:6px;align-items:center}
-.ic{width:34px;height:34px;border-radius:9px;background:var(--parch);border:2px solid var(--wood2);display:grid;place-items:center;color:var(--ink2);transition:.15s;box-shadow:0 3px 7px rgba(0,0,0,.2)}
-.ic:hover{background:#fff;transform:translateY(-1px)}
-.ic:active{transform:scale(.92)}
-.ic.on{color:var(--leaf)}
-.sel{height:34px;padding:0 8px;border-radius:9px;background:var(--parch);border:2px solid var(--wood2);color:var(--ink);font-size:12px;font-weight:600;appearance:none;padding-right:22px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b5138' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
-
-/* STAGE */
-#stage{position:relative;z-index:10;flex:1;min-height:0;display:flex;gap:0}
-#sceneArea{position:relative;flex:1;min-width:0;overflow:hidden;
-  background:radial-gradient(circle at 50% 0%,#eaf7d0 0%,#cfe8a8 30%,var(--grass) 62%,var(--grass2) 100%)}
-#world{position:absolute;left:50%;top:50%;width:980px;height:760px;transform-origin:center;will-change:transform}
-#decor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#plotGrid{position:absolute;left:252px;top:298px;width:486px;height:436px;display:grid;
-  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px}
-#stall{position:absolute;right:26px;top:34px;width:308px;cursor:pointer;transition:transform .18s;filter:drop-shadow(0 10px 18px rgba(74,53,36,.3))}
-#stall:hover{transform:translateY(-4px) scale(1.02)}
-#stall:active{transform:scale(.99)}
-#stall .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--wood3);color:var(--cream);
-  font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3);animation:tagBob 2s infinite}
-@keyframes tagBob{50%{transform:translateX(-50%) translateY(-3px)}}
-#chick{position:absolute;width:34px;height:34px;pointer-events:auto;cursor:pointer;transition:left 1.4s linear,top 1.4s linear;z-index:5}
-.ray{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
-  background:conic-gradient(from 200deg at 78% -6%,transparent 0 8deg,rgba(255,255,220,.5) 8deg 12deg,transparent 12deg 22deg,rgba(255,255,220,.4) 22deg 25deg,transparent 25deg 40deg)}
-
-/* PLOT — แปลงไม้ */
-.plot{position:relative;border-radius:10px;cursor:pointer;transition:transform .16s,box-shadow .2s;
-  background:linear-gradient(180deg,var(--soil),var(--soil2));
-  border:6px solid var(--wood);outline:3px solid var(--wood3);
-  box-shadow:inset 0 6px 14px rgba(0,0,0,.35),0 6px 14px rgba(74,53,36,.3)}
-.plot::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 3px,transparent 3px 15px)}
-.plot::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:radial-gradient(circle at 50% 60%,var(--gl,rgba(255,215,106,.4)),transparent 66%)}
-.plot:hover{transform:translateY(-3px);box-shadow:inset 0 6px 14px rgba(0,0,0,.35),0 12px 22px rgba(74,53,36,.4)}
-.plot:hover::after{opacity:.5}
-.plot.empty{background:linear-gradient(180deg,#7a5636,#66462a)}
-.plot.empty .plus{position:absolute;inset:0;display:grid;place-items:center;color:rgba(247,236,212,.5);font-size:26px;font-weight:700}
-.plot.empty:hover .plus{color:var(--cream)}
-.plot.ready{outline-color:var(--gl);box-shadow:0 0 0 3px var(--gl),0 8px 20px rgba(74,53,36,.4)}
-.plot.ready::after{opacity:1;animation:rg 1.8s infinite}
-@keyframes rg{50%{opacity:.45}}
-.plot.pop{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
-@keyframes pop{40%{transform:scale(1.06)}}
-.pArt{position:absolute;inset:-14px -4px 0 -4px;display:grid;place-items:end center;pointer-events:none}
-.pArt svg{width:92%;height:100%;overflow:visible}
-.sway{transform-origin:50% 92%;animation:sway 3.2s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-.ready .sway{animation:swayF 1.4s ease-in-out infinite}
-@keyframes swayF{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}
-.spark{animation:sp 1.4s ease-in-out infinite}
-.spark:nth-child(2){animation-delay:.45s}.spark:nth-child(3){animation-delay:.9s}
-@keyframes sp{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
-.pUi{position:absolute;left:0;right:0;bottom:-2px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
-.pBar{height:5px;border-radius:3px;background:rgba(0,0,0,.4);overflow:hidden;margin:0 6px}
-.pBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf2),#ffd76a)}
-.readyTag{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:var(--gl);color:#fff;font-size:10px;font-weight:700;
-  padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3);animation:tagBob 1.4s infinite;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.rbadge{position:absolute;top:-14px;left:-6px;font-size:8.5px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:6px;
-  background:var(--gl);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);font-family:'IBM Plex Mono'}
-.waterTag{position:absolute;top:-12px;right:-4px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-
-/* PANEL — สมุดบัญชี */
-#panel{flex:none;width:330px;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--parch),var(--parch2));
-  border-left:4px solid var(--wood2);box-shadow:-6px 0 18px rgba(0,0,0,.18);min-height:0}
-#tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px 0}
-.tab{padding:8px 2px;border-radius:9px 9px 0 0;background:rgba(169,113,63,.25);border:2px solid transparent;border-bottom:none;
-  font-size:11px;font-weight:700;color:var(--ink2);position:relative;transition:.15s}
-.tab:hover{background:rgba(169,113,63,.4)}
-.tab.on{background:var(--cream);border-color:var(--wood2);color:var(--ink)}
-.tab .cnt{position:absolute;top:-6px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--leaf2);color:#fff;
-  font-size:9px;font-family:'IBM Plex Mono';display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.3)}
-.tab .cnt.zero{display:none}.tab .cnt.hot{background:var(--rar-r)}
-#tabBody{flex:1;min-height:0;overflow-y:auto;margin:0 8px 8px;padding:11px;background:var(--cream);border:2px solid var(--wood2);
-  border-radius:0 12px 12px 12px;display:flex;flex-direction:column;gap:9px;box-shadow:inset 0 2px 8px rgba(0,0,0,.08)}
-.secHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.secHead h4{font-size:12.5px;font-weight:700;color:var(--ink)}
-.emptyBox{text-align:center;padding:24px 10px;color:var(--ink2);font-size:12px;line-height:1.7}
-.seedGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.seedCard{padding:8px 5px;border-radius:10px;background:var(--parch);border:2px solid var(--parch2);display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s;text-align:center}
-.seedCard:hover{transform:translateY(-2px);border-color:var(--sc)}
-.seedCard.sel{border-color:var(--sc);background:#fff;box-shadow:0 0 0 1px var(--sc)}
-.seedCard svg{width:36px;height:36px}
-.seedCard b{font-size:10px;line-height:1.2}
-.seedCard span{font-size:8.5px;font-family:'IBM Plex Mono';color:var(--sc);font-weight:700}
-.itemRow{display:flex;align-items:center;gap:8px;padding:7px;border-radius:10px;background:var(--parch);border:2px solid var(--parch2);border-left:4px solid var(--sc);animation:rowIn .3s}
-@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}}
-.itemRow svg{width:32px;height:32px;flex:none}
-.itemRow .info{flex:1;min-width:0}
-.itemRow .info b{display:block;font-size:12px}
-.itemRow .info span{font-size:9px;font-family:'IBM Plex Mono';color:var(--ink2)}
-.itemRow .info span em{font-style:normal;color:var(--sc);font-weight:700}
-.btn{padding:8px 13px;border-radius:9px;font-weight:700;font-size:12.5px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  background:var(--wood);color:var(--cream);border:2px solid var(--wood3);box-shadow:0 3px 0 var(--wood3)}
-.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 0 var(--wood3)}
-.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--wood3)}
-.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:0 3px 0 var(--wood3)}
-.btn.gold{background:linear-gradient(180deg,#ffd76a,#ffb020);color:#5a3a00;border-color:#b0690a;box-shadow:0 3px 0 #b0690a}
-.btn.gold:active:not(:disabled){box-shadow:0 1px 0 #b0690a}
-.btn.green{background:linear-gradient(180deg,#7ed957,#58b368);color:#0d3313;border-color:#2f7a3a;box-shadow:0 3px 0 #2f7a3a}
-.btn.green:active:not(:disabled){box-shadow:0 1px 0 #2f7a3a}
-.btn.sm{padding:5px 10px;font-size:11.5px;border-radius:8px}
-.orderCard{padding:9px;border-radius:10px;background:var(--parch);border:2px solid var(--parch2);display:flex;flex-direction:column;gap:7px;animation:rowIn .3s}
-.orderCard.can{border-color:var(--leaf2);background:#eaf7e0}
-.oTop{display:flex;align-items:center;gap:8px}
-.oTop svg{width:32px;height:32px;flex:none}
-.oTop .oi{flex:1;min-width:0}
-.oTop .oi b{display:block;font-size:12px}
-.oTop .oi span{font-size:9.5px;font-family:'IBM Plex Mono';color:var(--sc)}
-.oRew{display:flex;gap:6px;font-family:'IBM Plex Mono';font-size:11px;font-weight:700}
-.oRew .c{color:#b0690a}.oRew .x{color:#8e44ad}
-.oProg{display:flex;align-items:center;gap:7px}
-.oProg .bar{flex:1;min-width:0}
-.oProg .bar i{background:var(--leaf2)}
-.oProg b{font-size:10.5px;font-family:'IBM Plex Mono';color:var(--ink2)}
-.upRow{padding:9px;border-radius:10px;background:var(--parch);border:2px solid var(--parch2);display:flex;gap:9px;align-items:center}
-.upRow .uic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--cream);border:2px solid var(--parch2)}
-.upRow .ui{flex:1;min-width:0}
-.upRow .ui b{display:block;font-size:12.5px}
-.upRow .ui span{font-size:10.5px;color:var(--ink2);display:block;line-height:1.4}
-.pips{display:flex;gap:3px;margin-top:4px}
-.pips i{width:14px;height:5px;border-radius:3px;background:rgba(74,53,36,.2)}
-.pips i.f{background:var(--leaf2)}
-#log{position:absolute;left:10px;bottom:10px;z-index:8;width:250px;max-height:88px;overflow-y:auto;display:flex;flex-direction:column-reverse;gap:2px;
-  padding:7px 9px;border-radius:10px;background:rgba(247,236,212,.9);border:2px solid var(--wood2);font-size:10.5px;backdrop-filter:blur(4px)}
-.logRow{display:flex;gap:6px;animation:logIn .3s}
-@keyframes logIn{from{opacity:0;transform:translateX(-6px)}}
-.logRow time{color:var(--ink2);font-family:'IBM Plex Mono';font-size:9px;flex:none}
-
-/* OVERLAYS */
-.ov{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;
-  background:rgba(40,60,30,.55);backdrop-filter:blur(6px);overflow-y:auto}
-.ov.show{display:flex;animation:ovIn .3s}
-@keyframes ovIn{from{opacity:0}}
-.card{width:100%;max-width:520px;border-radius:20px;padding:24px;position:relative;
-  background:linear-gradient(180deg,var(--cream),var(--parch));border:4px solid var(--wood2);
-  box-shadow:0 26px 60px rgba(0,0,0,.4),inset 0 2px 0 #fff;animation:cardIn .4s cubic-bezier(.3,1.3,.5,1)}
-@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.96)}}
-.card h1{text-align:center;font-size:26px;color:var(--ink);letter-spacing:.5px}
-.card h1 .em{color:var(--leaf)}
-.subTitle{text-align:center;color:var(--ink2);font-size:12.5px;margin-top:5px;line-height:1.6}
-.divider{height:2px;background:repeating-linear-gradient(90deg,var(--parch2) 0 8px,transparent 8px 14px);margin:15px 0}
-.howRow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.how{padding:10px 7px;border-radius:12px;background:var(--parch);border:2px solid var(--parch2);text-align:center}
-.how svg{margin-bottom:4px}
-.how b{display:block;font-size:11.5px}
-.how span{font-size:10px;color:var(--ink2);line-height:1.45;display:block}
-.diffRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.diff{padding:10px 7px;border-radius:12px;background:var(--parch);border:2px solid var(--parch2);text-align:center;transition:.15s}
-.diff:hover{transform:translateY(-2px)}
-.diff.on{border-color:var(--leaf2);background:#eaf7e0;box-shadow:0 0 0 1px var(--leaf2)}
-.diff b{display:block;font-size:13px}
-.diff span{font-size:9.5px;color:var(--ink2);font-family:'IBM Plex Mono';display:block;margin-top:3px;line-height:1.5}
-.lab2{font-size:10px;letter-spacing:1.4px;color:var(--ink2);font-family:'IBM Plex Mono';margin-bottom:6px;text-transform:uppercase}
-.bestRow{display:flex;justify-content:center;gap:14px;font-size:11px;color:var(--ink2);font-family:'IBM Plex Mono';margin-top:12px}
-.bestRow b{color:#b0690a}
-.ovBtns{display:flex;gap:9px;margin-top:16px}
-.ovBtns .btn{flex:1;padding:12px}
-.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.sg{padding:10px;border-radius:12px;background:var(--parch);border:2px solid var(--parch2);text-align:center}
-.sg b{display:block;font-family:'IBM Plex Mono';font-size:19px;color:#b0690a}
-.sg span{font-size:10px;color:var(--ink2)}
-/* gacha */
-#gachaOv .card{max-width:460px;text-align:center}
-#stallArt{width:150px;margin:0 auto;display:block;filter:drop-shadow(0 8px 14px rgba(74,53,36,.3))}
-.oddsRow{display:flex;justify-content:center;gap:7px;margin-top:8px;font-family:'IBM Plex Mono';font-size:10px;font-weight:700}
-.oddsRow i{font-style:normal;padding:3px 8px;border-radius:7px;color:#fff}
-#capStage{height:120px;display:grid;place-items:center;margin-top:6px}
-#capStage svg{width:104px}
-#capStage.roll svg{animation:capRoll .8s cubic-bezier(.3,.9,.4,1)}
-@keyframes capRoll{0%{transform:translateY(-100px) rotate(-160deg);opacity:0}55%{transform:translateY(6px) rotate(10deg);opacity:1}75%{transform:translateY(-6px)}100%{transform:translateY(0)}}
-#capTop,#capBot{transition:transform .5s cubic-bezier(.3,1.2,.5,1),opacity .5s}
-#capStage.cracked #capTop{transform:translate(-22px,-36px) rotate(-26deg);opacity:0}
-#capStage.cracked #capBot{transform:translate(22px,36px) rotate(26deg);opacity:0}
-#revCards{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-.revCard{width:104px;padding:11px 7px;border-radius:14px;text-align:center;background:var(--cream);border:3px solid var(--rc);
-  box-shadow:0 6px 16px -6px var(--rc);opacity:0;transform:translateY(16px) scale(.9);animation:revIn .5s cubic-bezier(.3,1.4,.5,1) forwards}
-@keyframes revIn{to{opacity:1;transform:translateY(0) scale(1)}}
-.revCard svg{width:56px;height:56px}
-.revCard .rn{font-size:11px;font-weight:600;margin-top:4px}
-.revCard .rr{font-size:8.5px;font-family:'IBM Plex Mono';font-weight:700;letter-spacing:1.2px;color:var(--rc);margin-top:3px}
-.revCard .rs{font-size:9.5px;color:var(--ink2);font-family:'IBM Plex Mono';margin-top:2px}
-.gBtns{display:flex;gap:9px;margin-top:14px}
-.gBtns .btn{flex:1;padding:12px}
-.skipHint{font-size:10px;color:var(--ink2);margin-top:8px}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);top:60px;z-index:90;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;width:min(94vw,420px)}
-.toast{padding:9px 16px;border-radius:12px;font-size:12.5px;font-weight:700;background:var(--cream);border:3px solid var(--wood2);color:var(--ink);
-  box-shadow:0 8px 20px rgba(0,0,0,.3);animation:tIn .3s cubic-bezier(.3,1.3,.5,1),tOut .3s ease forwards var(--life,2.6s);max-width:100%}
-@keyframes tIn{from{opacity:0;transform:translateY(-10px)}}
-@keyframes tOut{to{opacity:0;transform:translateY(-8px)}}
-.toast.good{border-color:var(--leaf2);color:#1d5c28}
-.toast.warn{border-color:var(--rar-r);color:#8a4b00}
-.toast.bad{border-color:#c0392b;color:#8e2418}
-.toast.epic{border-color:var(--rar-l);color:#a8235c}
-.floater{position:fixed;z-index:70;pointer-events:none;font-family:'IBM Plex Mono';font-weight:700;font-size:16px;text-shadow:0 2px 6px rgba(255,255,255,.6);animation:floatUp 1.05s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.7)}18%{opacity:1;transform:translate(-50%,-12px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-58px) scale(1)}}
-@media(max-width:900px){
-  #stage{flex-direction:column}
-  #panel{width:100%;max-height:44%;border-left:none;border-top:4px solid var(--wood2)}
-  #log{display:none}
-  #plotGrid{left:50%;top:300px;transform:translateX(-50%);width:470px}
-  #stall{right:12px;top:20px;width:250px}
-}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF7E6" />
+  <title>Grow Everything · ฟาร์มแสงตะวัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./app-zRaMhawg.js"></script>
+  <link rel="stylesheet" crossorigin href="./app-cByMGbPr.css">
 </head>
 <body>
-<div id="flash"></div><canvas id="fx"></canvas>
-<header id="hud">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#8a5a33"/><path d="M20 78V44l30-22 30 22v34z" fill="#d97b4f"/><rect x="42" y="56" width="16" height="22" fill="#6b4325"/><rect x="60" y="30" width="10" height="16" fill="#c06a41"/><circle cx="50" cy="46" r="6" fill="#f7ecd4"/></svg>
-    <div><b>SUNNY ACRES</b><span>ฟาร์มอบอุ่น</span></div></div>
-  <div class="chip" id="coinChip"><div class="lab">เหรียญ</div><div class="val">🪙 <span id="coinVal">200</span></div></div>
-  <div class="chip" id="dayChip"><div class="lab">วัน · ค่าเช่า</div><div class="val"><span id="dayVal">1</span><span class="sub" id="rentVal">−30</span></div><div class="bar" id="dayBar"><i></i></div></div>
-  <div class="chip"><div class="lab">เป้าฤดูกาล <span id="seasonNo">1</span></div><div class="val sub" style="font-size:11px"><span id="seasonTxt">0/3,000</span></div><div class="bar" id="seasonBar"><i></i></div></div>
-  <div class="chip"><div class="lab">ระดับฟาร์ม</div><div class="val" style="font-size:14px;color:#8e44ad">Lv <span id="lvVal">1</span></div><div class="bar" id="xpBar"><i></i></div></div>
-  <div class="spacer"></div>
-  <div class="ctrls">
-    <select class="sel" id="diffSel"><option value="chill">สบาย</option><option value="normal" selected>ปกติ</option><option value="hard">ท้าทาย</option></select>
-    <select class="sel" id="speedSel"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select>
-    <button class="ic on" id="soundBtn"></button><button class="ic" id="pauseBtn"></button><button class="ic" id="restartBtn"></button>
-  </div>
-</header>
-<main id="stage">
-  <div id="sceneArea">
-    <div id="world">
-      <svg id="decor" viewBox="0 0 980 760">
-        <!-- แนวป่าด้านบน -->
-        <g opacity=".9">
-          <ellipse cx="90" cy="40" rx="120" ry="80" fill="#5aa845"/><ellipse cx="260" cy="20" rx="140" ry="90" fill="#4c9a3c"/>
-          <ellipse cx="470" cy="34" rx="150" ry="86" fill="#5aa845"/><ellipse cx="700" cy="16" rx="150" ry="92" fill="#4c9a3c"/>
-          <ellipse cx="900" cy="40" rx="130" ry="84" fill="#5aa845"/>
-          <ellipse cx="180" cy="70" rx="90" ry="50" fill="#6ab843"/><ellipse cx="560" cy="72" rx="100" ry="52" fill="#6ab843"/><ellipse cx="820" cy="76" rx="90" ry="48" fill="#6ab843"/>
-        </g>
-        <!-- รั้วรอบ -->
-        <g stroke="#a9713f" stroke-width="7" stroke-linecap="round">
-          <path d="M30 150v40M80 150v40M130 150v40M180 150v40M230 150v40"/>
-          <path d="M750 250v40M800 250v40M850 250v40M900 250v40M950 250v40"/>
-          <path d="M30 690v40M80 690v40M130 690v40M180 690v40M230 690v40M280 690v40"/>
-          <path d="M700 690v40M750 690v40M800 690v40M850 690v40M900 690v40M950 690v40"/>
-        </g>
-        <g stroke="#8a5a33" stroke-width="5"><path d="M26 165h210M26 180h210"/><path d="M746 265h210M746 280h210"/><path d="M26 705h260M26 720h260"/><path d="M696 705h260M696 720h260"/></g>
-        <!-- พุ่มดอกไม้ -->
-        <g><ellipse cx="60" cy="330" rx="46" ry="26" fill="#4c9a3c"/><ellipse cx="915" cy="430" rx="46" ry="26" fill="#4c9a3c"/>
-          <circle cx="45" cy="322" r="5" fill="#ffd76a"/><circle cx="70" cy="332" r="5" fill="#ff8fab"/><circle cx="88" cy="322" r="4" fill="#fff"/>
-          <circle cx="900" cy="422" r="5" fill="#ffd76a"/><circle cx="925" cy="432" r="5" fill="#ff8fab"/><circle cx="940" cy="422" r="4" fill="#fff"/></g>
-        <!-- ทางหิน -->
-        <g fill="#c9c2b4"><ellipse cx="200" cy="250" rx="26" ry="12"/><ellipse cx="240" cy="278" rx="24" ry="11"/><ellipse cx="205" cy="306" rx="25" ry="11"/>
-          <ellipse cx="480" cy="735" rx="28" ry="12"/><ellipse cx="540" cy="742" rx="26" ry="11"/><ellipse cx="420" cy="742" rx="26" ry="11"/></g>
-        <!-- บ้าน -->
-        <g id="house">
-          <ellipse cx="150" cy="238" rx="120" ry="16" fill="rgba(74,53,36,.25)"/>
-          <rect x="60" y="120" width="180" height="118" rx="6" fill="#f2e3c2"/>
-          <g stroke="#a9713f" stroke-width="6"><path d="M60 120v118M240 120v118M60 178h180M110 120v58M190 120v58"/></g>
-          <path d="M40 128 L150 44 L260 128 Z" fill="#d97b4f"/><path d="M40 128 L150 44 L260 128" fill="none" stroke="#c06a41" stroke-width="6"/>
-          <g stroke="#c06a41" stroke-width="4"><path d="M70 106h160M92 88h116M114 70h72"/></g>
-          <rect x="180" y="52" width="22" height="34" fill="#b8b0a2"/><rect x="176" y="46" width="30" height="10" rx="3" fill="#8f887c"/>
-          <g id="smoke" fill="#e8e6e1" opacity=".7"><circle cx="191" cy="36" r="8"/><circle cx="197" cy="20" r="10"/><circle cx="190" cy="2" r="12"/></g>
-          <rect x="128" y="168" width="44" height="70" rx="4" fill="#8a5a33"/><circle cx="164" cy="204" r="3.5" fill="#ffd76a"/>
-          <rect x="76" y="140" width="34" height="30" rx="3" fill="#ffd98a"/><g stroke="#8a5a33" stroke-width="3"><path d="M93 140v30M76 155h34"/></g>
-          <rect x="192" y="140" width="34" height="30" rx="3" fill="#ffd98a"/><g stroke="#8a5a33" stroke-width="3"><path d="M209 140v30M192 155h34"/></g>
-          <rect x="52" y="236" width="196" height="10" rx="4" fill="#a9713f"/>
-          <g><rect x="46" y="212" width="20" height="26" rx="3" fill="#c06a41"/><circle cx="52" cy="208" r="5" fill="#ff8fab"/><circle cx="60" cy="206" r="5" fill="#ffd76a"/></g>
-          <g><rect x="234" y="212" width="20" height="26" rx="3" fill="#c06a41"/><circle cx="240" cy="208" r="5" fill="#ff8fab"/><circle cx="248" cy="206" r="5" fill="#fff"/></g>
-        </g>
-        <!-- หญ้ากระจาย -->
-        <g stroke="#5aa845" stroke-width="3" stroke-linecap="round" opacity=".7">
-          <path d="M320 620v-12M326 620v-9M660 640v-12M666 640v-9M120 560v-12M126 560v-9M860 600v-12M866 600v-9M400 700v-12M600 700v-12"/>
-        </g>
-      </svg>
-      <div class="ray"></div>
-      <div id="plotGrid"></div>
-      <!-- ร้านค้า = จุดสุ่มเมล็ด -->
-      <div id="stall" title="คลิกเพื่อสุ่มเมล็ด">
-        <svg viewBox="0 0 300 240">
-          <ellipse cx="150" cy="228" rx="130" ry="14" fill="rgba(74,53,36,.25)"/>
-          <rect x="30" y="96" width="240" height="128" rx="6" fill="#a9713f"/>
-          <g stroke="#8a5a33" stroke-width="4"><path d="M30 130h240M30 164h240M30 198h240"/></g>
-          <rect x="44" y="110" width="42" height="46" rx="4" fill="#f2e3c2"/><rect x="96" y="110" width="42" height="46" rx="4" fill="#e6d2a8"/>
-          <circle cx="65" cy="132" r="12" fill="#8df5ac" opacity=".8"/><circle cx="117" cy="132" r="12" fill="#ff9f43" opacity=".8"/>
-          <rect x="150" y="112" width="34" height="44" rx="4" fill="#f7ecd4"/><rect x="192" y="112" width="34" height="44" rx="4" fill="#f2e3c2"/><rect x="234" y="112" width="26" height="44" rx="4" fill="#e6d2a8"/>
-          <circle cx="167" cy="130" r="9" fill="#ff5d8f" opacity=".8"/><circle cx="209" cy="130" r="9" fill="#7ec8ff" opacity=".8"/>
-          <rect x="52" y="172" width="40" height="40" rx="4" fill="#8a5a33"/><rect x="102" y="172" width="40" height="40" rx="4" fill="#6b4325"/>
-          <circle cx="72" cy="190" r="11" fill="#ffd76a"/><circle cx="122" cy="190" r="11" fill="#58b368"/>
-          <rect x="180" y="168" width="80" height="52" rx="5" fill="#6b4325"/>
-          <rect x="188" y="176" width="64" height="36" rx="3" fill="#3f3a33"/><path d="M204 200 q8 -14 16 0 q8 -14 16 0" stroke="#8df5ac" stroke-width="3" fill="none"/>
-          <!-- หลังคาทางมะพร้าว -->
-          <g><path d="M14 96 L40 40 L260 40 L286 96 Z" fill="#e8674a"/>
-            <g fill="#f5e6c8"><path d="M40 40h30l-14 56h-30z"/><path d="M100 40h30l-14 56h-30z"/><path d="M160 40h30l-14 56h-30z"/><path d="M220 40h30l-14 56h-30z"/></g>
-            <path d="M14 96h272" stroke="#c0503a" stroke-width="6"/>
-            <g fill="#c0503a"><circle cx="24" cy="102" r="7"/><circle cx="64" cy="102" r="7"/><circle cx="104" cy="102" r="7"/><circle cx="144" cy="102" r="7"/><circle cx="184" cy="102" r="7"/><circle cx="224" cy="102" r="7"/><circle cx="264" cy="102" r="7"/></g></g>
-          <rect x="26" y="96" width="10" height="128" fill="#8a5a33"/><rect x="264" y="96" width="10" height="128" fill="#8a5a33"/>
-          <g><rect x="252" y="60" width="6" height="40" fill="#6b4325"/><path d="M255 60 q14 4 12 18 q-2 12 -12 10z" fill="#ffd76a"/><circle cx="261" cy="74" r="5" fill="#fff3c4"/></g>
-        </svg>
-        <div class="tag">🌰 ร้านเมล็ด · คลิกเพื่อสุ่ม</div>
-      </div>
-      <div id="chick"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="34" rx="12" ry="4" fill="rgba(74,53,36,.25)"/><circle cx="20" cy="22" r="12" fill="#ffe9b0"/><circle cx="20" cy="22" r="12" fill="none" stroke="#e8c877" stroke-width="1.5"/><circle cx="16" cy="19" r="1.8" fill="#4a3524"/><circle cx="24" cy="19" r="1.8" fill="#4a3524"/><path d="M18 24 l4 2 -4 2z" fill="#ff9f43"/><path d="M14 12 q2 -6 6 -4 q4 -2 6 4" stroke="#e8c877" stroke-width="2.5" fill="none"/><ellipse cx="12" cy="24" rx="5" ry="7" fill="#f7d98c" transform="rotate(20 12 24)"/></svg></div>
+  <div id="game"></div>
+
+  <div id="hud" class="hud hidden">
+    <div class="chip brand"><span class="logo-mark">✦</span> GROW EVERYTHING</div>
+    <div class="chip player"><span class="avatar-dot"></span><b id="hudName">ชาวฟาร์ม</b><span id="hudLevel" class="tag">Lv.1</span></div>
+    <div class="chip coin"><span class="coin-icon"></span><b id="hudCoin">120</b></div>
+    <div class="xp-wrap"><span>XP</span><div class="xp"><i id="xpFill"></i></div><span id="xpText">0/100</span></div>
+    <div class="spacer"></div>
+    <div class="hud-actions">
+      <button class="icb" id="marketBtn" title="ตลาดกลาง" aria-label="ตลาดกลาง">M</button>
+      <button class="icb" id="orderBtn" title="ออเดอร์" aria-label="ออเดอร์">O</button>
+      <button class="icb" id="charBtn" title="แต่งตัว" aria-label="แต่งตัว">C</button>
+      <button class="icb" id="helpBtn" title="วิธีเล่น" aria-label="วิธีเล่น">?</button>
+      <button class="icb" id="sndBtn" title="เสียง" aria-label="เสียง">♪</button>
     </div>
-    <div id="log"></div>
   </div>
-  <aside id="panel">
-    <nav id="tabs">
-      <button class="tab on" data-tab="seeds">เมล็ด<span class="cnt zero" id="cntSeeds">0</span></button>
-      <button class="tab" data-tab="items">คลัง<span class="cnt zero" id="cntItems">0</span></button>
-      <button class="tab" data-tab="orders">ออเดอร์<span class="cnt zero" id="cntOrders">0</span></button>
-      <button class="tab" data-tab="ups">อัปเกรด</button>
-    </nav>
-    <div id="tabBody"></div>
-  </aside>
-</main>
-<div id="toasts"></div>
 
-<div class="ov show" id="startOv"><div class="card">
-  <h1>🌻 SUNNY <span class="em">ACRES</span></h1>
-  <p class="subTitle">ฟาร์มอบอุ่นกลางป่า — สุ่มเมล็ดจากร้านค้า ปลูกให้โต เก็บขายทำกำไร<br>จ่ายค่าเช่ารายวันให้รอด แล้วปิดเป้าหมายฤดูกาลให้สำเร็จ</p>
-  <div class="divider"></div>
-  <div class="howRow">
-    <div class="how"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5z" fill="#e8674a"/><rect x="5" y="9" width="14" height="11" rx="2" fill="#a9713f"/><circle cx="12" cy="14" r="3.5" fill="#8df5ac"/></svg><div><b>สุ่มเมล็ด</b><span>คลิกร้านค้า 50 เหรียญ/ครั้ง</span></div></div>
-    <div class="how"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="9" rx="2" fill="#6b4a2c"/><path d="M12 12V6" stroke="#3f9a4a" stroke-width="2"/><ellipse cx="8" cy="8" rx="4" ry="2" fill="#58b368" transform="rotate(-22 8 8)"/><ellipse cx="16" cy="7" rx="4" ry="2" fill="#58b368" transform="rotate(22 16 7)"/></svg><div><b>ปลูก &amp; รดน้ำ</b><span>คลิกแปลงปลูก · คลิกซ้ำรดน้ำ</span></div></div>
-    <div class="how"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffb020"/><circle cx="12" cy="12" r="6" fill="#ffd76a"/><path d="M12 8v8M9.8 10h4.4M9.8 14h4.4" stroke="#b0690a" stroke-width="1.5"/></svg><div><b>ขาย &amp; ออเดอร์</b><span>ออเดอร์กำไรสูงกว่าขาย lẻ</span></div></div>
+  <div id="prompt" class="prompt"><kbd>E</kbd><span id="promptTxt">ปลูกผัก</span></div>
+  <div id="seedBar" class="seed-bar"></div>
+
+  <div id="loginOv" class="ov show">
+    <div class="card login-card">
+      <div class="login-art">
+        <img src="./farm-map.jpg" alt="ฟาร์มกลางแดดล้อมด้วยป่าเขียว" />
+        <span class="login-art-tag">GROW EVERYTHING</span>
+      </div>
+      <div class="login-body">
+        <h1>GROW EVERYTHING</h1>
+        <p class="sub">ฟาร์มแสงตะวัน · ปลูกผัก ลุ้นกาชา เปิดตลาดของคุณ</p>
+        <div class="divider"></div>
+        <button id="googleBtn" class="btn full primary">เข้าสู่ระบบด้วย Gmail</button>
+        <button id="demoBtn" class="btn full ghost">ลองเล่นโดยไม่ล็อกอิน</button>
+        <form id="demoForm" class="demo-form hidden">
+          <label class="lab" for="emailIn">อีเมลสำหรับทดลอง</label>
+          <input id="emailIn" type="email" placeholder="farmer@example.com" autocomplete="email" />
+          <input id="loginNameIn" maxlength="14" placeholder="ชื่อตัวละคร (ไม่บังคับ)" />
+          <button id="demoGo" type="button" class="btn primary full">เริ่มเล่น</button>
+        </form>
+        <p id="loginHint" class="hint">โหมดทดลองเซฟในเครื่องคุณ · ใส่ Supabase config เพื่อใช้ Gmail จริง</p>
+      </div>
+    </div>
   </div>
-  <div class="divider"></div>
-  <div class="lab2">เลือกความยาก</div>
-  <div class="diffRow" id="diffRow">
-    <button class="diff" data-d="chill"><b>สบาย</b><span>เริ่ม 300<br>ค่าเช่าเบา</span></button>
-    <button class="diff on" data-d="normal"><b>ปกติ</b><span>เริ่ม 200<br>ค่าเช่ากลาง</span></button>
-    <button class="diff" data-d="hard"><b>ท้าทาย</b><span>เริ่ม 150<br>ค่าเช่าโหด</span></button>
+
+  <div id="createOv" class="ov">
+    <div class="card wide">
+      <h1 id="createTitle">สร้างตัวละคร</h1>
+      <p class="sub">ปรับแต่งให้เป็นคุณ ก่อนออกไปเดินเล่นในฟาร์ม</p>
+      <div class="divider"></div>
+      <div class="creator-row">
+        <div class="preview-col">
+          <div class="preview-frame"><canvas id="prevCv" width="192" height="288"></canvas><span class="preview-cap">พรีวิว</span></div>
+          <input id="nameIn" maxlength="14" placeholder="ชื่อตัวละคร" />
+          <div class="btn-row center">
+            <button id="turnBtn" class="btn small ghost">หมุนตัว</button>
+            <button id="randBtn" class="btn small ghost">สุ่มให้</button>
+          </div>
+        </div>
+        <div class="opts">
+          <span class="lab">ทรงผม</span><div id="hairRow" class="opt-row"></div>
+          <span class="lab">สีผม</span><div id="hairColRow" class="sw-row"></div>
+          <span class="lab">สีผิว</span><div id="skinRow" class="sw-row"></div>
+          <span class="lab">ชุด</span><div id="outRow" class="sw-row"></div>
+          <span class="lab">อุปกรณ์</span><div id="hatRow" class="opt-row"></div>
+          <span class="lab">หน้าตา</span><div id="faceRow" class="opt-row"></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row-btns">
+        <button id="createClose" class="btn ghost hidden">ปิด</button>
+        <button id="enterBtn" class="btn primary">เข้าฟาร์ม</button>
+      </div>
+    </div>
   </div>
-  <div class="bestRow" id="bestRow"></div>
-  <div class="ovBtns"><button class="btn green" id="startBtn">เข้าฟาร์ม 🌱</button><button class="btn" id="freshBtn" style="display:none;flex:0 0 auto;padding:12px 16px">เริ่มใหม่</button></div>
-  <p class="skipHint" style="text-align:center;margin-top:10px">Space = เก็บต้นที่พร้อม · P พัก · M เสียง · R เริ่มใหม่ · 1-9 = แปลง</p>
-</div></div>
 
-<div class="ov" id="gachaOv"><div class="card">
-  <h1>🌰 ร้านเมล็ดพันธุ์</h1>
-  <p class="subTitle">หมุนตู้ลุ้นเมล็ดหายาก · เงินในเกมเท่านั้น</p>
-  <svg id="stallArt" viewBox="0 0 300 240"><use href="#none"/></svg>
-  <div class="oddsRow"><i style="background:var(--rar-c)" id="oddC">70%</i><i style="background:var(--rar-r)" id="oddR">25%</i><i style="background:var(--rar-l)" id="oddL">5%</i></div>
-  <div id="capStage"><svg viewBox="0 0 100 100">
-    <g id="capTop"><path d="M14 50a36 36 0 0172 0z" fill="#8df5ac"/><ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".4" transform="rotate(-30 36 30)"/></g>
-    <g id="capBot"><path d="M14 50a36 36 0 0072 0z" fill="#f7ecd4"/><rect x="12" y="46" width="76" height="8" rx="4" fill="#ffb020"/></g></svg></div>
-  <div id="revCards"></div>
-  <div class="gBtns"><button class="btn green" id="pull1">สุ่ม 1 ครั้ง (50)</button><button class="btn" id="pull5" style="background:linear-gradient(180deg,#ff8fab,#ff5d8f);border-color:#a8235c;box-shadow:0 3px 0 #a8235c">สุ่ม 5 (225)</button><button class="btn gold" id="gClose">ปิดร้าน</button></div>
-  <div class="skipHint">คลิกพื้นหลังเพื่อข้ามแอนิเมชัน</div>
-</div></div>
+  <div id="gachaOv" class="ov">
+    <div class="card gacha-card">
+      <h1>ตู้กาชาเมล็ด</h1>
+      <p class="sub">สุ่มเมล็ดใหม่ ๆ เพื่อปลูกในฟาร์มของคุณ</p>
+      <div class="divider"></div>
+      <canvas id="capCv" width="200" height="200"></canvas>
+      <div id="revName" class="rev-name">—</div>
+      <div id="revRar" class="rev-rarity">—</div>
+      <div id="revInfo" class="rev-info">กดสุ่มเพื่อเริ่มลุ้น</div>
+      <div class="odds">แครอท 50% · มะเขือเทศ 27% · สตรอว์เบอร์รี 15% · ข้าวโพด 6% · ฟักทองทอง 2%</div>
+      <div id="pityText" class="pity"></div>
+      <div class="divider"></div>
+      <div class="row-btns center"><button id="gPull" class="btn primary">สุ่ม (60)</button><button id="gClose" class="btn ghost">ปิด</button></div>
+    </div>
+  </div>
 
-<div class="ov" id="endOv"><div class="card" id="endCard"><h1 id="endTitle"></h1><p class="subTitle" id="endSub"></p>
-  <div class="divider"></div><div class="statGrid" id="endStats"></div><div class="ovBtns" id="endBtns"></div></div></div>
-<div class="ov" id="pauseOv"><div class="card" style="max-width:360px"><h1>☕ พักฟาร์ม</h1><p class="subTitle">เวลาหยุดเดิน ค่าเช่าไม่ถูกคิด</p>
-  <div class="divider"></div><div class="ovBtns" style="flex-direction:column"><button class="btn green" id="resumeBtn">เล่นต่อ</button><button class="btn" id="pRestartBtn">เริ่มใหม่</button><button class="btn" id="pMenuBtn">หน้าแรก</button></div></div></div>
+  <div id="marketOv" class="ov">
+    <div class="card wide market-card">
+      <h1>ตลาดกลาง</h1>
+      <p class="sub">วางขายผลผลิต ลุ้นราคาดีจากชาวฟาร์มคนอื่น</p>
+      <div class="tabs">
+        <button class="tab on" data-tab="all">ของขาย</button>
+        <button class="tab" data-tab="mine">ของฉัน</button>
+        <button class="tab" data-tab="orders">ออเดอร์</button>
+      </div>
+      <div id="marketBody" class="market-body"></div>
+      <div class="divider"></div>
+      <div class="post-form">
+        <span class="lab">ตั้งขายของในสต็อก</span>
+        <select id="postItem"></select>
+        <input id="postQty" type="number" min="1" max="99" value="1" aria-label="จำนวน" />
+        <input id="postPrice" type="number" min="1" max="9999" value="12" aria-label="ราคา" />
+        <button id="postBtn" class="btn primary small">โพสต์</button>
+      </div>
+      <div class="row-btns end"><button id="marketClose" class="btn ghost">ปิด</button></div>
+    </div>
+  </div>
 
-<script>
-"use strict";
-const $=id=>document.getElementById(id);
-const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
-const fmt=n=>Math.round(n).toLocaleString('en-US');
-const uid=()=>Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
-const mmss=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);return m>0?m+':'+String(s%60).padStart(2,'0'):s+'s';};
-const RM=matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  <div id="helpOv" class="ov">
+    <div class="card">
+      <h1>วิธีเล่น</h1>
+      <div class="divider"></div>
+      <ul class="help-list">
+        <li><b>เดิน</b> ด้วย WASD / ลูกศร / จอยมุมซ้าย</li>
+        <li><b>ทำ</b> ด้วย E, Space หรือปุ่มมุมขวาเมื่ออยู่ใกล้แปลง/ตู้/ร้าน/ตลาด</li>
+        <li>แปลงดิน: ปลูก → รดน้ำ (โตเร็วขึ้น 30%) → รอ → เก็บ</li>
+        <li>ตู้กาชาให้เมล็ดใหม่ เก็บเกี่ยวแล้วไปขายที่ร้านหรือตั้งขายในตลาด</li>
+        <li>ออเดอร์จ่ายราคาดีกว่าร้าน เปลี่ยนของได้เรื่อย ๆ</li>
+        <li>ข้อมูลเซฟอัตโนมัติ แม้ปิดเกมแล้วพืชยังโตต่อ</li>
+      </ul>
+      <div class="divider"></div>
+      <div class="row-btns end"><button id="helpClose" class="btn primary">เข้าใจแล้ว</button></div>
+    </div>
+  </div>
 
-const RAR={common:{th:'ธรรมดา',en:'COMMON',color:'#58b368',grow:30,sell:40,xp:5,w:70},
-  rare:{th:'หายาก',en:'RARE',color:'#ff9f43',grow:120,sell:150,xp:20,w:25},
-  legend:{th:'ตำนาน',en:'LEGEND',color:'#ff5d8f',grow:300,sell:700,xp:80,w:5}};
-const CROPS={carrot:{name:'แครอท',r:'common'},cabbage:{name:'กะหล่ำ',r:'common'},lettuce:{name:'ผักกาด',r:'common'},
-  pumpkin:{name:'ฟักทองยิ้ม',r:'rare'},beet:{name:'บีทรูท',r:'rare'},moonbulb:{name:'หัวจันทร์',r:'rare'},
-  starberry:{name:'สตาร์เบอร์รี่',r:'legend'}};
-const CKEYS=Object.keys(CROPS),byR=r=>CKEYS.filter(k=>CROPS[k].r===r);
-const DIFF={chill:{th:'สบาย',coins:300,rent0:20,step:12,dayLen:70},normal:{th:'ปกติ',coins:200,rent0:30,step:22,dayLen:60},hard:{th:'ท้าทาย',coins:150,rent0:40,step:32,dayLen:52}};
-const UPS=[{k:'grow',th:'ปุ๋ยหมัก',desc:'พืชโตเร็วขึ้น 8% ต่อระดับ',max:5,costs:[200,380,650,1000,1500]},
-  {k:'sell',th:'ป้ายตลาด',desc:'ราคาขาย +10% ต่อระดับ',max:5,costs:[220,420,720,1150,1700]},
-  {k:'luck',th:'เครื่องราง',desc:'เพิ่มโอกาสหายาก & ตำนาน',max:5,costs:[260,500,850,1300,1900]}];
-const PLOTS=9,PULL1=50,PULL5=225,GOAL0=3000,SAVE='sunnyacres_v1',BEST='sunnyacres_best_v1';
+  <div id="toasts" class="toasts"></div>
+  <div id="joy" class="joy"><div id="joyKnob" class="joy-knob"></div></div>
+  <button id="actBtn" class="act-btn">ทำ</button>
 
-let S=null,best={earned:0,day:0,wins:0};
-function fresh(diff){const d=DIFF[diff]||DIFF.normal;return{started:true,paused:false,over:false,won:false,
-  diff,coins:d.coins,day:1,dayT:0,season:1,seasonGoal:GOAL0,seasonEarned:0,totalEarned:0,xp:0,level:1,
-  plots:Array(PLOTS).fill(null),seeds:[],items:[],orders:[],up:{grow:0,sell:0,luck:0},sel:null,speed:1,tab:'seeds',
-  stats:{pulls:0,harvest:0,sold:0,orders:0,legend:0,rare:0},lastSeen:Date.now()};}
-const growMult=()=>1-0.08*S.up.grow,sellMult=()=>1+0.10*S.up.sell,sellPrice=r=>Math.round(RAR[r].sell*sellMult());
-const rentOf=d=>DIFF[S.diff].rent0+(d-1)*DIFF[S.diff].step,xpNeed=l=>Math.round(60+(l-1)*46);
-function weights(){const L=S.up.luck,l=RAR.legend.w+1.6*L,r=RAR.rare.w+2.4*L;return{common:Math.max(10,100-l-r),rare:r,legend:l};}
-function rollRarity(){const w=weights(),t=w.common+w.rare+w.legend;let x=Math.random()*t;if((x-=w.common)<0)return'common';if((x-=w.rare)<0)return'rare';return'legend';}
-function save(){if(!S)return;try{S.lastSeen=Date.now();localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
-function loadSave(){try{const r=localStorage.getItem(SAVE);if(!r)return null;const o=JSON.parse(r);if(!o||!o.started||o.over||!Array.isArray(o.plots))return null;return o;}catch(e){return null;}}
-function loadBest(){try{const r=localStorage.getItem(BEST);if(r)best=Object.assign(best,JSON.parse(r));}catch(e){}}
-function saveBest(){try{localStorage.setItem(BEST,JSON.stringify(best));}catch(e){}}
-
-/* AUDIO */
-const A={ctx:null,master:null,mus:null,sfx:null,noise:null,muted:false,timer:null,step:0,next:0,
-init(){if(this.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{this.ctx=new C();}catch(e){return;}
-  const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:1;this.master.connect(c.destination);
-  this.mus=c.createGain();this.mus.gain.value=.14;this.mus.connect(this.master);
-  this.sfx=c.createGain();this.sfx.gain.value=.5;this.sfx.connect(this.master);
-  const n=c.createBuffer(1,c.sampleRate*.4,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;
-  this.next=c.currentTime+.1;this.timer=setInterval(()=>this.sched(),110);},
-resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
-setMute(m){this.muted=m;if(this.master)this.master.gain.setTargetAtTime(m?0:1,this.ctx.currentTime,.02);},
-tone(f,o){if(!this.ctx||this.muted)return;o=o||{};const c=this.ctx,t=c.currentTime+(o.d||0),g=c.createGain(),os=c.createOscillator();
-  os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.len||.2));
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g||.2,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+(o.len||.2));
-  os.connect(g);g.connect(o.bus||this.sfx);os.start(t);os.stop(t+(o.len||.2)+.05);},
-nz(o){if(!this.ctx||this.muted||!this.noise)return;o=o||{};const c=this.ctx,t=c.currentTime+(o.d||0),s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();
-  s.buffer=this.noise;f.type=o.type||'bandpass';f.frequency.value=o.f||1200;f.Q.value=o.q||1;
-  g.gain.setValueAtTime(o.g||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+(o.len||.2));s.connect(f);f.connect(g);g.connect(this.sfx);s.start(t);s.stop(t+(o.len||.2)+.02);},
-sched(){if(!this.ctx||this.muted)return;const c=this.ctx;if(this.next<c.currentTime)this.next=c.currentTime+.05;const spb=60/96/2;
-  while(this.next<c.currentTime+.35){const s=this.step%16,t=this.next;
-    const ch=[[130.81,196,261.63],[110,164.81,220],[98,146.83,196],[87.31,130.81,174.61]][Math.floor(this.step/16)%4];
-    if(s===0)ch.forEach((f,i)=>{const g=c.createGain(),o=c.createOscillator(),fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=900;
-      o.type='triangle';o.frequency.value=f*(i===2?1.004:1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.4);g.gain.linearRampToValueAtTime(0,t+spb*15);
-      o.connect(fl);fl.connect(g);g.connect(this.mus);o.start(t);o.stop(t+spb*16);});
-    const pent=[523.25,587.33,659.25,783.99,880,1046.5];
-    if(s%2===0&&Math.random()<.5){const f=pent[(this.step*3+Math.floor(this.step/4))%6];
-      const g=c.createGain(),o=c.createOscillator();o.type='sine';o.frequency.value=f;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.8);
-      o.connect(g);g.connect(this.mus);o.start(t);o.stop(t+.9);}
-    this.next+=spb;this.step++;}},
-click(){this.tone(760,{type:'square',len:.05,g:.05});},
-plant(){this.tone(330,{f2:494,type:'triangle',len:.16,g:.16});this.nz({f:700,len:.14,g:.06});},
-water(){this.nz({f:2400,q:.7,len:.26,g:.1});this.tone(900,{f2:1500,len:.18,g:.07});},
-harvest(){this.tone(660,{type:'triangle',len:.16,g:.16});this.tone(990,{len:.24,g:.11,d:.05});},
-coin(){this.tone(1046,{type:'square',len:.07,g:.09});this.tone(1568,{type:'square',len:.11,g:.07,d:.05});},
-pull(){this.tone(160,{f2:900,type:'sawtooth',len:.7,g:.1,lp:1600});this.nz({f:900,len:.7,g:.05});},
-crack(){this.nz({f:2600,q:.6,len:.22,g:.2});this.tone(220,{f2:80,type:'square',len:.16,g:.12});},
-reveal(r){if(r==='legend'){[523,659,784,1046,1318].forEach((f,i)=>this.tone(f,{type:'triangle',len:.9,g:.13,d:i*.07}));this.tone(65,{f2:40,len:.7,g:.22});}
-  else if(r==='rare')[523,659,880].forEach((f,i)=>this.tone(f,{type:'triangle',len:.5,g:.13,d:i*.06}));else this.tone(523,{type:'triangle',len:.3,g:.12});},
-levelup(){[523,659,784,1046].forEach((f,i)=>this.tone(f,{type:'triangle',len:.4,g:.13,d:i*.08}));},
-order(){[659,880,1174].forEach((f,i)=>this.tone(f,{type:'square',len:.22,g:.09,d:i*.05}));},
-up(){this.tone(400,{f2:900,type:'sawtooth',len:.3,g:.11,lp:2200});},
-warn(){this.tone(150,{f2:110,type:'sawtooth',len:.4,g:.13,lp:600});},
-win(){[523,659,784,1046,1318,1568].forEach((f,i)=>this.tone(f,{type:'triangle',len:.8,g:.14,d:i*.11}));},
-lose(){[392,330,262,196].forEach((f,i)=>this.tone(f,{type:'sawtooth',len:.6,g:.13,d:i*.17,lp:900}));},
-peep(){this.tone(1400,{f2:1900,type:'sine',len:.12,g:.1});this.tone(1700,{f2:2200,len:.1,g:.08,d:.1});}};
-
-/* FX */
-const fx=$('fx'),fxc=fx.getContext('2d');let P=[],flashA=0;
-function sizeFx(){const d=Math.min(devicePixelRatio||1,2);fx.width=innerWidth*d;fx.height=innerHeight*d;fxc.setTransform(d,0,0,d,0,0);}
-function burst(x,y,o){o=o||{};const n=RM?Math.min(6,o.n||16):(o.n||16);
-  for(let i=0;i<n;i++){if(P.length>480)break;const a=rnd(0,6.283),sp=rnd(o.sp0||60,o.sp1||220);
-    P.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(o.up||70),life:0,max:rnd(.5,1.1),s:rnd(o.s0||2,o.s1||5),c:o.c||'#8df5ac',g:o.g===undefined?420:o.g,t:o.t||'spark',rot:rnd(0,6.3),vr:rnd(-9,9)});}}
-function confetti(n){if(RM)n=Math.min(10,n);const cols=['#8df5ac','#ffd76a','#ff8fab','#7ec8ff','#ff9f43','#58b368'];
-  for(let i=0;i<n;i++){if(P.length>480)break;P.push({x:rnd(0,innerWidth),y:rnd(-60,-10),vx:rnd(-70,70),vy:rnd(40,150),life:0,max:rnd(1.6,2.8),s:rnd(3,7),c:pick(cols),g:210,t:'conf',rot:rnd(0,6.3),vr:rnd(-10,10)});}}
-function flash(a){flashA=Math.max(flashA,a);}
-function drawFx(dt){fxc.clearRect(0,0,innerWidth,innerHeight);
-  if(P.length){for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dt;if(p.life>=p.max){P.splice(i,1);continue;}
-    p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.vx*=.99;const k=1-p.life/p.max;
-    fxc.globalAlpha=Math.min(1,k*1.3);
-    if(p.t==='conf'){fxc.save();fxc.translate(p.x,p.y);fxc.rotate(p.rot);fxc.fillStyle=p.c;fxc.fillRect(-p.s/2,-p.s*.75,p.s,p.s*1.5);fxc.restore();}
-    else{fxc.fillStyle=p.c;fxc.beginPath();fxc.arc(p.x,p.y,p.s*k,0,6.2832);fxc.fill();}}
-    fxc.globalAlpha=1;}
-  if(flashA>.002){$('flash').style.opacity=flashA;flashA*=Math.pow(.0025,dt);}else if(flashA){flashA=0;$('flash').style.opacity=0;}}
-function floatTxt(x,y,t,c){const e=document.createElement('div');e.className='floater';e.textContent=t;e.style.cssText+=`left:${x}px;top:${y}px;color:${c}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1100);}
-function toast(m,k,l){const t=document.createElement('div');t.className='toast '+(k||'');t.style.setProperty('--life',(l||2.6)+'s');t.textContent=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),(l||2.6)*1000+400);while($('toasts').children.length>4)$('toasts').firstChild.remove();}
-function logIt(m,c){const r=document.createElement('div');r.className='logRow';const d=new Date();
-  r.innerHTML=`<time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><span style="color:${c||'var(--ink2)'}"></span>`;
-  r.lastChild.textContent=m;$('log').prepend(r);while($('log').children.length>20)$('log').lastChild.remove();}
-function centerOf(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
-
-/* CROP ART — สไตล์อบอุ่น */
-function vegSVG(k,ready){
-  if(k==='carrot')return `<path d="M0,-2 L7,14 Q0,20 -7,14 Z" fill="#ff8a3d"/><path d="M0,-2 L3,14 Q0,18 -3,14 Z" fill="#e8702a" opacity=".6"/><path d="M-4,-2q-4,-9 -8,-10M0,-3q0,-10 0,-12M4,-2q4,-9 8,-10" stroke="#3f9a4a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if(k==='cabbage')return `<circle cx="0" cy="6" r="13" fill="#7ec850"/><circle cx="-6" cy="2" r="9" fill="#8fd45c"/><circle cx="6" cy="2" r="9" fill="#8fd45c"/><circle cx="0" cy="-2" r="8" fill="#a5e07a"/><path d="M0,-8v14M-6,-2q3,5 0,10M6,-2q-3,5 0,10" stroke="#5aa845" stroke-width="1.4" fill="none" opacity=".7"/>`;
-  if(k==='lettuce')return `<g><ellipse cx="-7" cy="4" rx="7" ry="10" fill="#58b368" transform="rotate(-24 -7 4)"/><ellipse cx="7" cy="4" rx="7" ry="10" fill="#58b368" transform="rotate(24 7 4)"/><ellipse cx="0" cy="0" rx="7" ry="12" fill="#7ed957"/></g>`;
-  if(k==='pumpkin')return `<ellipse cx="0" cy="6" rx="15" ry="12" fill="#ff9f43"/><ellipse cx="-7" cy="6" rx="6" ry="11" fill="#ffb35c" opacity=".7"/><ellipse cx="7" cy="6" rx="6" ry="11" fill="#e8842a" opacity=".6"/><rect x="-2.5" y="-9" width="5" height="7" rx="2" fill="#5a8a3a"/>${ready?`<path d="M-8 4 q3 -4 6 0 M2 4 q3 -4 6 0" stroke="#7a4a10" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-5 9 q5 5 10 0" stroke="#7a4a10" stroke-width="2" fill="none" stroke-linecap="round"/>`:''}`;
-  if(k==='beet')return `<circle cx="0" cy="6" r="12" fill="#b06ee8"/><path d="M-12,8a12,12 0 0024,0z" fill="#8e44ad"/><path d="M0,18v5" stroke="#8e44ad" stroke-width="2.5" stroke-linecap="round"/><path d="M-4,-4q-5,-10 -9,-11M0,-5q0,-11 0,-13M4,-4q5,-10 9,-11" stroke="#3f9a4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="-4" cy="2" r="3" fill="#fff" opacity=".4"/>`;
-  if(k==='moonbulb')return `<path d="M0,-8 Q11,2 8,11 Q4,18 0,18 Q-4,18 -8,11 Q-11,2 0,-8Z" fill="#7ec8ff"/><path d="M0,-8 Q6,2 4,11 Q2,16 0,18" stroke="#bfe6ff" stroke-width="2" fill="none" opacity=".8"/><path d="M-3,-8q-3,-8 -6,-9M3,-8q3,-8 6,-9" stroke="#58b368" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-3" cy="4" r="2.6" fill="#fff" opacity=".7"/>`;
-  return `<g><circle cx="-7" cy="2" r="6" fill="#ff5d8f"/><circle cx="7" cy="2" r="6" fill="#ff5d8f"/><circle cx="0" cy="-6" r="6.5" fill="#ff8fab"/><circle cx="0" cy="8" r="5.5" fill="#e84a7a"/><circle cx="-2" cy="-8" r="2" fill="#fff" opacity=".8"/><circle cx="5" cy="0" r="1.6" fill="#fff" opacity=".7"/></g><path d="M0,-12q0,-6 0,-8" stroke="#3f9a4a" stroke-width="2.4" stroke-linecap="round"/>`;
-}
-function cropArt(k,stage,ready){
-  const r=RAR[CROPS[k].r];
-  const n=stage===0?1:stage===1?2:3;
-  const sc=[.45,.7,1][Math.min(stage,2)];
-  const pos=[[-22,6],[22,4],[0,-4]];
-  let g='';
-  for(let i=0;i<n;i++){
-    const s=sc*(i===2?1:.85);
-    g+=`<g transform="translate(${50+pos[i][0]} ${78+pos[i][1]}) scale(${s})">${vegSVG(k,ready)}</g>`;
-  }
-  const glow=ready?`filter:drop-shadow(0 0 8px ${r.color})`:'';
-  const sp=ready?`<circle class="spark" cx="26" cy="34" r="3" fill="${r.color}"/><circle class="spark" cx="74" cy="40" r="2.6" fill="#ffd76a"/><circle class="spark" cx="52" cy="22" r="2.2" fill="#fff"/>`:'';
-  return `<svg viewBox="0 0 100 96"><g class="sway" style="${glow}">${g}</g>${sp}</svg>`;
-}
-function cropIcon(k,s){const r=RAR[CROPS[k].r];return `<svg viewBox="-20 -16 40 40" width="${s||32}" height="${s||32}" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))">${vegSVG(k,true)}</svg>`;}
-function seedIcon(k,s){const r=RAR[CROPS[k].r];return `<svg viewBox="0 0 40 40" width="${s||36}" height="${s||36}">
-  <ellipse cx="20" cy="24" rx="10" ry="12" fill="${r.color}" opacity=".25"/>
-  <path d="M20 12c6 3 8 8 6 14-2 5-8 5-11 1-3-4-2-11 5-15z" fill="${r.color}"/>
-  <path d="M20 12c3 4 3 11 0 15" stroke="#fff" stroke-width="1.3" opacity=".5" fill="none"/>
-  <path d="M20 12q3-6 8-7-1 6-8 7z" fill="#58b368"/></svg>`;}
-
-/* PLOTS (signature reconcile = แก้บัคเก็บแล้วไม่หาย) */
-const plotEls=[];
-function buildPlots(){const w=$('plotGrid');w.innerHTML='';plotEls.length=0;
-  for(let i=0;i<PLOTS;i++){const el=document.createElement('div');el.className='plot empty';
-    el.innerHTML=`<span class="rbadge" style="display:none"></span><span class="waterTag" style="display:none"></span><div class="pArt"></div><div class="pUi"></div><div class="plus">+</div>`;
-    el.addEventListener('click',()=>onPlot(i));w.appendChild(el);
-    plotEls.push({el,badge:el.querySelector('.rbadge'),wt:el.querySelector('.waterTag'),art:el.querySelector('.pArt'),ui:el.querySelector('.pUi'),plus:el.querySelector('.plus'),sig:null});}}
-function plotSig(p){if(!p)return'E';const st=p.t>=p.need?3:p.t/p.need>=.66?2:p.t/p.need>=.33?1:0;return p.key+'|'+st+'|'+(p.t>=p.need?1:0)+'|'+(p.watered?1:0);}
-function rebuildPlot(i,p,u){
-  if(!p){u.el.className='plot empty';u.el.style.removeProperty('--gl');u.badge.style.display='none';u.wt.style.display='none';
-    u.art.innerHTML='';u.ui.innerHTML='';u.plus.style.display='';return;}
-  u.plus.style.display='none';
-  const r=RAR[p.r],ready=p.t>=p.need,st=ready?3:+plotSig(p).split('|')[1];
-  u.el.className='plot'+(ready?' ready':'');u.el.style.setProperty('--gl',r.color);
-  u.badge.style.display='';u.badge.textContent=r.en;
-  u.wt.style.display=p.watered?'':'none';u.wt.textContent='💧';
-  u.art.innerHTML=cropArt(p.key,st,ready);
-  u.ui.innerHTML=ready?`<div class="readyTag">พร้อมเก็บ · ${fmt(sellPrice(p.r))}</div>`
-    :`<div class="pBar"><i></i></div>`;}
-let dirty={seeds:1,items:1,orders:1,ups:1};
-function markDirty(){dirty.seeds=dirty.items=dirty.orders=dirty.ups=1;}
-function renderPlots(){let used=0;
-  for(let i=0;i<PLOTS;i++){const p=S.plots[i],u=plotEls[i],sig=plotSig(p);
-    if(u.sig!==sig){u.sig=sig;rebuildPlot(i,p,u);}
-    if(p&&p.t<p.need){const bar=u.ui.querySelector('.pBar i');if(bar)bar.style.width=(p.t/p.need*100).toFixed(1)+'%';}
-    if(p)used++;}
-  return used;}
-
-/* PANEL */
-function renderTab(){const b=$('tabBody');
-  if(S.tab==='seeds'){
-    if(!S.seeds.length){b.innerHTML=`<div class="emptyBox">🌰<br>ยังไม่มีเมล็ด<br><b style="color:#2f7a3a">คลิกที่ร้านค้าในฟาร์มเพื่อสุ่มเมล็ด</b></div>`;return;}
-    let h=`<div class="secHead"><h4>เมล็ด (${S.seeds.length})</h4><span style="font-size:10px;color:var(--ink2)">เลือกแล้วคลิกแปลงว่าง</span></div><div class="seedGrid">`;
-    S.seeds.forEach(s=>{const r=RAR[s.r];h+=`<button class="seedCard${S.sel===s.id?' sel':''}" style="--sc:${r.color}" data-seed="${s.id}">${seedIcon(s.key)}<b>${CROPS[s.key].name}</b><span>${r.en}</span></button>`;});
-    b.innerHTML=h+'</div>';
-    b.querySelectorAll('[data-seed]').forEach(el=>el.addEventListener('click',()=>{S.sel=el.dataset.seed;A.click();dirty.seeds=1;toast('เลือกเมล็ดแล้ว — คลิกแปลงว่าง','good',1.6);}));}
-  else if(S.tab==='items'){
-    if(!S.items.length){b.innerHTML=`<div class="emptyBox">🧺<br>คลังว่างเปล่า<br>เก็บผลผลิตจากแปลงที่เรืองแสงแล้วมาขาย</div>`;return;}
-    const total=S.items.reduce((a,it)=>a+sellPrice(it.r),0);
-    let h=`<div class="secHead"><h4>ผลผลิต (${S.items.length})</h4><button class="btn sm gold" id="sellAllBtn">ขายหมด +${fmt(total)}</button></div>`;
-    S.items.slice().sort((a,b2)=>RAR[b2.r].sell-RAR[a.r].sell).forEach(it=>{const r=RAR[it.r];
-      h+=`<div class="itemRow" style="--sc:${r.color}">${cropIcon(it.key)}<div class="info"><b>${CROPS[it.key].name}</b><span><em>${r.en}</em> · ID ${it.id}</span></div><button class="btn sm gold" data-sell="${it.id}">+${fmt(sellPrice(it.r))}</button></div>`;});
-    h+=`<div style="font-size:10px;color:var(--ink2);line-height:1.6">ของหายากทุกชิ้นมี ID เฉพาะ — รองรับตลาดกลางระหว่างผู้เล่นในเฟสถัดไป</div>`;
-    b.innerHTML=h;
-    b.querySelectorAll('[data-sell]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();sellItem(el.dataset.sell,el);}));
-    const sa=$('sellAllBtn');if(sa)sa.addEventListener('click',()=>sellAll(sa));}
-  else if(S.tab==='orders'){
-    let h=`<div class="secHead"><h4>ออเดอร์ตลาด</h4><span style="font-size:10px;color:var(--ink2)">ส่งครบได้โบนัส</span></div>`;
-    S.orders.forEach(o=>{const have=S.items.filter(i=>i.key===o.key).length,can=have>=o.need,r=RAR[o.r];
-      h+=`<div class="orderCard${can?' can':''}"><div class="oTop">${cropIcon(o.key)}<div class="oi"><b>${CROPS[o.key].name} ×${o.need}</b><span style="color:${r.color}">${r.en}</span></div><div class="oRew"><span class="c">+${fmt(o.reward)}</span><span class="x">+${o.xp}xp</span></div></div>
-      <div class="oProg"><div class="bar"><i style="width:${Math.min(100,have/o.need*100)}%"></i></div><b>${Math.min(have,o.need)}/${o.need}</b><button class="btn sm ${can?'green':''}" data-order="${o.id}" ${can?'':'disabled'}>ส่ง</button></div></div>`;});
-    b.innerHTML=h;
-    b.querySelectorAll('[data-order]').forEach(el=>el.addEventListener('click',()=>deliver(el.dataset.order,el)));}
-  else{
-    let h=`<div class="secHead"><h4>อัปเกรดฟาร์ม</h4><span style="font-size:10px;color:var(--ink2)">ถาวรตลอดรอบ</span></div>`;
-    UPS.forEach(u=>{const lv=S.up[u.k],maxed=lv>=u.max,cost=maxed?0:u.costs[lv];
-      const ic=u.k==='grow'?'🌱':u.k==='sell'?'🪧':'🍀';
-      h+=`<div class="upRow"><div class="uic">${ic}</div><div class="ui"><b>${u.th}</b><span>${u.desc}</span><div class="pips">${Array.from({length:u.max},(_,i)=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div><button class="btn sm ${maxed?'':'gold'}" data-up="${u.k}" ${maxed||S.coins<cost?'disabled':''}>${maxed?'MAX':fmt(cost)}</button></div>`;});
-    b.innerHTML=h;
-    b.querySelectorAll('[data-up]').forEach(el=>el.addEventListener('click',()=>buyUp(el.dataset.up,el)));}}
-function renderCounts(){const cs=$('cntSeeds'),ci=$('cntItems'),co=$('cntOrders');
-  cs.textContent=S.seeds.length;cs.className='cnt'+(S.seeds.length?'':' zero');
-  ci.textContent=S.items.length;ci.className='cnt'+(S.items.length?'':' zero');
-  const rd=S.orders.filter(o=>S.items.filter(i=>i.key===o.key).length>=o.need).length;
-  co.textContent=rd;co.className='cnt hot'+(rd?'':' zero');}
-const ICO={soundOn:'🔊',soundOff:'🔇',pause:'⏸',play:'▶',restart:'↻'};
-function syncCtrl(){$('soundBtn').textContent=A.muted?ICO.soundOff:ICO.soundOn;$('soundBtn').className='ic '+(A.muted?'':'on');
-  $('pauseBtn').textContent=S&&S.paused?ICO.play:ICO.pause;$('restartBtn').textContent=ICO.restart;}
-let lastCoin=-1;
-function renderHud(){
-  if(S.coins!==lastCoin){$('coinVal').textContent=fmt(S.coins);
-    if(lastCoin>=0&&S.coins>lastCoin){const c=$('coinChip');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
-    lastCoin=S.coins;}
-  const d=DIFF[S.diff],rent=rentOf(S.day);
-  $('dayVal').textContent=S.day;$('rentVal').textContent='−'+fmt(rent);
-  $('dayBar').firstElementChild.style.width=(S.dayT/d.dayLen*100).toFixed(1)+'%';
-  $('dayChip').classList.toggle('warn',(d.dayLen-S.dayT)<15&&S.coins<rent);
-  $('seasonNo').textContent=S.season;$('seasonTxt').textContent=fmt(S.seasonEarned)+'/'+fmt(S.seasonGoal);
-  $('seasonBar').firstElementChild.style.width=Math.min(100,S.seasonEarned/S.seasonGoal*100).toFixed(1)+'%';
-  $('lvVal').textContent=S.level;$('xpBar').firstElementChild.style.width=Math.min(100,S.xp/xpNeed(S.level)*100).toFixed(1)+'%';
-  const w=weights(),t=w.common+w.rare+w.legend;
-  $('oddC').textContent=Math.round(w.common/t*100)+'%';$('oddR').textContent=Math.round(w.rare/t*100)+'%';$('oddL').textContent=(w.legend/t*100).toFixed(1)+'%';}
-
-/* ACTIONS */
-function addXp(n){S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;S.coins+=25;A.levelup();confetti(46);flash(.2);
-  toast('ฟาร์มเลเวล '+S.level+'! +25 เหรียญ','epic');logIt('เลเวลฟาร์ม '+S.level,' #8e44ad');}}
-function earn(n){S.coins+=n;S.seasonEarned+=n;S.totalEarned+=n;if(!S.won&&S.seasonEarned>=S.seasonGoal)winSeason();}
-function makeOrder(){const f=clamp((S.day-1)/8,0,1);let r='common';const x=Math.random();
-  if(x<.08+f*.14)r='legend';else if(x<.34+f*.32)r='rare';
-  const key=pick(byR(r)),need=r==='common'?ri(3,5):r==='rare'?ri(2,3):1;
-  return{id:uid(),key,r,need,reward:Math.round(RAR[r].sell*need*(1.55+.08*S.level)),xp:Math.round(need*RAR[r].xp*1.6)};}
-function fillOrders(){while(S.orders.length<3)S.orders.push(makeOrder());}
-/* GACHA ที่ร้านค้า */
-let revTimers=[],revResult=[],gachaOpen=false;
-function openGacha(){if(S.over)return;gachaOpen=true;A.init();A.resume();$('gachaOv').classList.add('show');resetCap();A.click();}
-function resetCap(){$('revCards').innerHTML='';$('capStage').style.display='';$('capStage').className='';}
-function pull(n){if(S.over)return;const cost=n===5?PULL5:PULL1;
-  if(S.coins<cost){toast('เหรียญไม่พอ — ขายผลผลิตก่อน','bad');A.warn();return;}
-  S.coins-=cost;S.stats.pulls+=n;revResult=[];
-  for(let i=0;i<n;i++){const r=rollRarity(),key=pick(byR(r)),s={id:uid(),key,r};S.seeds.push(s);revResult.push(s);
-    if(r==='legend')S.stats.legend++;if(r==='rare')S.stats.rare++;}
-  A.pull();const cs=$('capStage');cs.className='';void cs.offsetWidth;cs.classList.add('roll');
-  revTimers.forEach(clearTimeout);revTimers=[];
-  revTimers.push(setTimeout(()=>{A.crack();cs.classList.add('cracked');},760));
-  revTimers.push(setTimeout(showCards,880));
-  markDirty();renderHud();save();}
-function bestRar(l){return l.some(s=>s.r==='legend')?'legend':l.some(s=>s.r==='rare')?'rare':'common';}
-function showCards(){revTimers.forEach(clearTimeout);revTimers=[];
-  $('capStage').style.display='none';
-  const br=bestRar(revResult);
-  $('revCards').innerHTML=revResult.map((s,i)=>{const r=RAR[s.r];
-    return `<div class="revCard" style="--rc:${r.color};animation-delay:${i*.09}s">${cropIcon(s.key,56)}<div class="rn">${CROPS[s.key].name}</div><div class="rr">${r.en}</div><div class="rs">โต ${mmss(r.grow*growMult())} · ขาย ${fmt(sellPrice(s.r))}</div></div>`;}).join('');
-  A.reveal(br);
-  if(br==='legend'){flash(.5);confetti(90);toast('★ ตำนาน! '+CROPS[revResult.find(s=>s.r==='legend').key].name,'epic',3);logIt('★ สุ่มได้ตำนาน','#a8235c');}
-  else if(br==='rare'){flash(.2);toast('ได้ของหายาก!','good',2);}
-  const c=centerOf($('revCards'));burst(c.x,c.y,{n:br==='common'?14:26,c:RAR[br].color,sp1:br==='common'?180:280});
-  markDirty();save();}
-function closeGacha(){gachaOpen=false;revTimers.forEach(clearTimeout);$('gachaOv').classList.remove('show');}
-function plantAt(i,seedId){if(S.plots[i])return false;
-  let idx=seedId?S.seeds.findIndex(s=>s.id===seedId):-1;if(idx<0)idx=0;if(!S.seeds.length)return false;
-  const s=S.seeds.splice(idx,1)[0];if(S.sel===s.id)S.sel=null;
-  S.plots[i]={key:s.key,r:s.r,t:0,need:RAR[s.r].grow*growMult(),watered:false,id:s.id};
-  A.plant();const p=centerOf(plotEls[i].el);burst(p.x,p.y+14,{n:12,c:'#8a5a33',sp1:120,g:600,s1:4});
-  plotEls[i].el.classList.remove('pop');void plotEls[i].el.offsetWidth;plotEls[i].el.classList.add('pop');
-  markDirty();save();return true;}
-function water(i){const p=S.plots[i];if(!p||p.watered||p.t>=p.need)return;
-  p.watered=true;p.t=Math.min(p.need,p.t+p.need*.15);A.water();
-  const c=centerOf(plotEls[i].el);burst(c.x,c.y-10,{n:14,c:'#7ec8ff',sp1:130,g:520,dir:Math.PI/2,s1:3.4});
-  floatTxt(c.x,c.y-26,'+15%','#2a76c4');save();}
-function harvest(i,silent){const p=S.plots[i];if(!p||p.t<p.need)return false;
-  S.items.push({id:p.id||uid(),key:p.key,r:p.r});S.stats.harvest++;addXp(RAR[p.r].xp);
-  S.plots[i]=null;   // แปลงโล่งทันที
-  if(!silent)A.harvest();
-  const c=centerOf(plotEls[i].el);
-  burst(c.x,c.y,{n:p.r==='legend'?32:p.r==='rare'?20:14,c:RAR[p.r].color,sp1:p.r==='legend'?280:200,s1:5});
-  floatTxt(c.x,c.y-22,'+1 '+CROPS[p.key].name,RAR[p.r].color);
-  if(p.r==='legend')flash(.22);
-  markDirty();save();return true;}
-function sellItem(id,el){const i=S.items.findIndex(x=>x.id===id);if(i<0)return;
-  const it=S.items.splice(i,1)[0],v=sellPrice(it.r);earn(v);S.stats.sold++;A.coin();
-  if(el){const c=centerOf(el);floatTxt(c.x,c.y,'+'+fmt(v),'#b0690a');burst(c.x,c.y,{n:10,c:'#ffb020',sp1:150,s1:3.5});}
-  markDirty();save();}
-function sellAll(el){if(!S.items.length)return;let v=0,n=S.items.length;S.items.forEach(it=>v+=sellPrice(it.r));
-  S.stats.sold+=n;S.items=[];earn(v);A.coin();
-  if(el){const c=centerOf(el);floatTxt(c.x,c.y,'+'+fmt(v),'#b0690a');burst(c.x,c.y,{n:26,c:'#ffb020',sp1:260,s1:5});}
-  toast('ขาย '+n+' ชิ้น +'+fmt(v)+' เหรียญ','good',2.2);logIt('ขาย '+n+' ชิ้น +'+fmt(v),'#b0690a');markDirty();save();}
-function deliver(oid,el){const oi=S.orders.findIndex(o=>o.id===oid);if(oi<0)return;const o=S.orders[oi];
-  if(S.items.filter(i=>i.key===o.key).length<o.need){toast('ผลผลิตไม่พอ','bad');A.warn();return;}
-  let left=o.need;S.items=S.items.filter(i=>{if(i.key===o.key&&left>0){left--;return false;}return true;});
-  earn(o.reward);addXp(o.xp);S.stats.orders++;S.orders.splice(oi,1);fillOrders();
-  A.order();confetti(28);flash(.14);
-  if(el){const c=centerOf(el);floatTxt(c.x,c.y,'+'+fmt(o.reward),'#b0690a');burst(c.x,c.y,{n:22,c:'#8df5ac',sp1:230,s1:4.5});}
-  toast('ส่งออเดอร์สำเร็จ +'+fmt(o.reward),'good',2.2);logIt('ส่งออเดอร์ '+CROPS[o.key].name+' ×'+o.need,'#2f7a3a');markDirty();save();}
-function buyUp(k,el){const u=UPS.find(x=>x.k===k),lv=S.up[k];if(lv>=u.max)return;const cost=u.costs[lv];
-  if(S.coins<cost){toast('เหรียญไม่พอ','bad');A.warn();return;}
-  S.coins-=cost;S.up[k]++;A.up();
-  if(el){const c=centerOf(el);burst(c.x,c.y,{n:18,c:'#ffd76a',sp1:200,s1:4});floatTxt(c.x,c.y,'Lv '+S.up[k],'#2f7a3a');}
-  toast(u.th+' → Lv '+S.up[k],'good',2);logIt('อัปเกรด '+u.th+' Lv '+S.up[k],'#2f7a3a');
-  S.plots.forEach(p=>{if(p&&p.t<p.need){const r2=p.t/p.need;p.need=RAR[p.r].grow*growMult();p.t=r2*p.need;}});
-  markDirty();save();}
-function onPlot(i){if(!S.started||S.over||gachaOpen)return;const p=S.plots[i];
-  if(!p){if(!S.seeds.length){toast('ไม่มีเมล็ด — คลิกที่ร้านค้าเพื่อสุ่ม','warn');A.warn();
-      const st=$('stall');st.style.transform='scale(1.05)';setTimeout(()=>st.style.transform='',200);return;}
-    plantAt(i,S.sel);}
-  else if(p.t>=p.need)harvest(i);
-  else if(!p.watered)water(i);
-  else toast('รดน้ำแล้ว · เหลือ '+mmss(p.need-p.t),'',1.4);}
-
-/* DAY/WIN/LOSE */
-let warned=false;
-function tickDay(dt){const d=DIFF[S.diff];S.dayT+=dt;const rent=rentOf(S.day);
-  if(!warned&&d.dayLen-S.dayT<12&&S.coins<rent){warned=true;A.warn();toast('ค่าเช่า '+fmt(rent)+' ใกล้ถึง — ขายของด่วน!','bad',3);logIt('เตือน: เหรียญไม่พอค่าเช่า','#8e2418');}
-  if(S.dayT>=d.dayLen){S.dayT=0;warned=false;
-    if(S.coins<rent){lose(rent);return;}
-    S.coins-=rent;S.day++;A.coin();logIt('วัน '+(S.day-1)+' · ค่าเช่า −'+fmt(rent),'#8a4b00');
-    toast('วันที่ '+S.day+' · ค่าเช่าถัดไป '+fmt(rentOf(S.day)),'warn',2.2);
-    if(S.day%3===0){S.orders.shift();fillOrders();markDirty();}save();}}
-function winSeason(){S.won=true;A.win();confetti(140);flash(.4);
-  best.wins=(best.wins||0)+1;best.earned=Math.max(best.earned||0,Math.round(S.totalEarned));best.day=Math.max(best.day||0,S.day);saveBest();showEnd(true);}
-function lose(rent){S.over=true;A.lose();flash(.3);
-  best.earned=Math.max(best.earned||0,Math.round(S.totalEarned));best.day=Math.max(best.day||0,S.day);saveBest();
-  logIt('จ่ายค่าเช่าไม่ไหว — ฟาร์มถูกยึด','#8e2418');showEnd(false,rent);}
-function showEnd(win,rent){$('endTitle').innerHTML=win?'🏆 ปิดฤดูกาลสำเร็จ!':'🥀 ฟาร์มถูกยึด';
-  $('endSub').innerHTML=win?`ทำครบ ${fmt(S.seasonGoal)} เหรียญในฤดูกาล ${S.season} · ใช้ ${S.day} วัน · ฟาร์ม Lv ${S.level}`
-    :`วันที่ ${S.day} ต้องจ่ายค่าเช่า ${fmt(rent)} แต่มีไม่พอ<br>ลองขายผลผลิตหรือส่งออเดอร์ก่อนจบวัน`;
-  $('endStats').innerHTML=[['รายได้รวม',fmt(S.totalEarned)],['วันอยู่รอด',S.day],['เก็บเกี่ยว',S.stats.harvest],['ออเดอร์',S.stats.orders],['สุ่มกาชา',S.stats.pulls],['ตำนาน',S.stats.legend]].map(x=>`<div class="sg"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
-  $('endBtns').innerHTML=win?'<button class="btn green" id="nextSeason">ฤดูกาลถัดไป</button><button class="btn" id="endRestart">เริ่มใหม่</button>'
-    :'<button class="btn green" id="endRestart">ลองอีกครั้ง</button><button class="btn" id="endMenu">หน้าแรก</button>';
-  $('endOv').classList.add('show');
-  const ns=$('nextSeason');if(ns)ns.addEventListener('click',()=>{S.won=false;S.season++;S.seasonEarned=0;S.seasonGoal=Math.round(S.seasonGoal*1.8);
-    $('endOv').classList.remove('show');A.click();toast('ฤดูกาล '+S.season+' · เป้า '+fmt(S.seasonGoal),'epic',2.8);save();});
-  const er=$('endRestart');if(er)er.addEventListener('click',()=>{$('endOv').classList.remove('show');startRun(S.diff);});
-  const em=$('endMenu');if(em)em.addEventListener('click',()=>{$('endOv').classList.remove('show');toMenu();});}
-
-/* CHICK NPC */
-let chickT=0;
-function moveChick(){const c=$('chick');c.style.left=rnd(300,700)+'px';c.style.top=rnd(560,720)+'px';}
-$('chick').addEventListener('click',e=>{e.stopPropagation();A.init();A.resume();A.peep();
-  const p=centerOf($('chick'));burst(p.x,p.y-8,{n:8,c:'#ffd76a',sp1:110,s1:3});floatTxt(p.x,p.y-24,'♥','#ff5d8f');});
-
-/* LOOP */
-let last=0,uiAcc=0,saveAcc=0;
-function loop(t){requestAnimationFrame(loop);if(!last)last=t;const dt=Math.min((t-last)/1000,.05);last=t;
-  drawFx(dt);
-  if(!S||!S.started)return;
-  const active=!S.paused&&!S.over&&!S.won&&!gachaOpen;
-  if(active){const g=dt*S.speed;
-    for(let i=0;i<PLOTS;i++){const p=S.plots[i];if(p&&p.t<p.need){p.t=Math.min(p.need,p.t+g);
-      if(p.t>=p.need){A.tone(880,{len:.16,g:.06});const c=centerOf(plotEls[i].el);burst(c.x,c.y,{n:8,c:RAR[p.r].color,sp1:110,s1:3});}}}
-    tickDay(g);
-    chickT+=dt;if(chickT>3.4){chickT=0;moveChick();}
-    saveAcc+=dt;if(saveAcc>5){saveAcc=0;save();}}
-  uiAcc+=dt;const used=renderPlots();
-  if(uiAcc>.1){uiAcc=0;renderHud();renderCounts();if(dirty[S.tab]){dirty[S.tab]=0;renderTab();}}}
-
-/* FLOW */
-function startRun(diff){S=fresh(diff);S.speed=parseFloat($('speedSel').value)||1;fillOrders();lastCoin=-1;warned=false;
-  buildPlots();markDirty();renderTab();renderHud();renderCounts();syncCtrl();
-  ['startOv','endOv','pauseOv','gachaOv'].forEach(id=>$(id).classList.remove('show'));
-  $('log').innerHTML='';moveChick();A.init();A.resume();
-  logIt('เริ่มฟาร์ม · '+DIFF[diff].th+' · ทุน '+fmt(S.coins),'#2f7a3a');toast('ยินดีต้อนรับ! คลิกร้านค้าเพื่อสุ่มเมล็ดแรก','good',3);save();}
-function toMenu(){if(S)save();$('pauseOv').classList.remove('show');$('endOv').classList.remove('show');refreshBest();$('startOv').classList.add('show');}
-function refreshBest(){$('bestRow').innerHTML=best.earned>0?`สถิติ · รายได้ <b>${fmt(best.earned)}</b> · อยู่รอด <b>${best.day}</b> วัน · ปิดฤดูกาล <b>${best.wins||0}</b>`:'';
-  const sv=loadSave();$('startBtn').textContent=sv?'เล่นต่อ':'เข้าฟาร์ม 🌱';$('freshBtn').style.display=sv?'':'none';}
-function togglePause(f){if(!S||!S.started||S.over||S.won)return;S.paused=f===undefined?!S.paused:f;$('pauseOv').classList.toggle('show',S.paused);syncCtrl();if(S.paused)save();}
-function applyOffline(){if(!S||!S.lastSeen)return;const gap=Math.min((Date.now()-S.lastSeen)/1000,8*3600);if(gap<20)return;let grown=0;
-  S.plots.forEach(p=>{if(p&&p.t<p.need){const w=p.t;p.t=Math.min(p.need,p.t+gap);if(p.t>=p.need&&w<p.need)grown++;}});
-  if(grown)toast('กลับมาแล้ว · พร้อมเก็บ '+grown+' แปลง','good',3);}
-function fitWorld(){const a=$('sceneArea');const s=Math.min(a.clientWidth/980,a.clientHeight/760);
-  $('world').style.transform=`translate(-50%,-50%) scale(${s})`;}
-
-/* EVENTS */
-function bind(){
-  $('stall').addEventListener('click',openGacha);
-  $('pull1').addEventListener('click',()=>pull(1));
-  $('pull5').addEventListener('click',()=>pull(5));
-  $('gClose').addEventListener('click',()=>{closeGacha();A.click();});
-  $('gachaOv').addEventListener('click',e=>{if(e.target===$('gachaOv'))showCards();});
-  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');S.tab=t.dataset.tab;dirty[S.tab]=1;renderTab();A.click();}));
-  $('soundBtn').addEventListener('click',()=>{A.init();A.setMute(!A.muted);try{localStorage.setItem('sunny_mute',A.muted?'1':'0');}catch(e){}syncCtrl();if(!A.muted){A.resume();A.click();}});
-  $('pauseBtn').addEventListener('click',()=>{A.click();togglePause();});
-  $('restartBtn').addEventListener('click',()=>{A.click();startRun(S?S.diff:$('diffSel').value);});
-  $('speedSel').addEventListener('change',e=>{if(S)S.speed=parseFloat(e.target.value)||1;A.click();e.target.blur();});
-  $('diffSel').addEventListener('change',e=>{const v=e.target.value;document.querySelectorAll('.diff').forEach(d=>d.classList.toggle('on',d.dataset.d===v));
-    if(S&&S.started){S.diff=v;toast('ความยาก: '+DIFF[v].th,'warn',2);}e.target.blur();});
-  document.querySelectorAll('.diff').forEach(d=>d.addEventListener('click',()=>{document.querySelectorAll('.diff').forEach(x=>x.classList.remove('on'));d.classList.add('on');$('diffSel').value=d.dataset.d;A.init();A.click();}));
-  $('startBtn').addEventListener('click',()=>{A.init();A.resume();const sv=loadSave();
-    if(sv){S=sv;S.paused=false;S.speed=parseFloat($('speedSel').value)||1;
-      buildPlots();markDirty();renderTab();renderHud();renderCounts();syncCtrl();$('startOv').classList.remove('show');applyOffline();moveChick();
-      logIt('กลับเข้าฟาร์ม · วัน '+S.day,'#2a76c4');}
-    else startRun($('diffSel').value);});
-  $('freshBtn').addEventListener('click',()=>{try{localStorage.removeItem(SAVE);}catch(e){}startRun($('diffSel').value);});
-  $('resumeBtn').addEventListener('click',()=>{A.click();togglePause(false);});
-  $('pRestartBtn').addEventListener('click',()=>{A.click();startRun(S.diff);});
-  $('pMenuBtn').addEventListener('click',()=>{A.click();S.paused=false;syncCtrl();toMenu();});
-  addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toUpperCase();if(tag==='SELECT'||tag==='INPUT')return;
-    if(e.code==='Space'||e.code==='Enter'){e.preventDefault();
-      if($('gachaOv').classList.contains('show')){showCards();return;}
-      if($('startOv').classList.contains('show')){$('startBtn').click();return;}
-      if(!S||!S.started||S.paused||S.over)return;
-      const r=S.plots.findIndex(p=>p&&p.t>=p.need);if(r>=0)harvest(r);}
-    else if(e.key==='p'||e.key==='P'||e.code==='Escape'){e.preventDefault();if(gachaOpen)closeGacha();else togglePause();}
-    else if(e.key==='m'||e.key==='M')$('soundBtn').click();
-    else if(e.key==='r'||e.key==='R'){if(S&&S.started)startRun(S.diff);}
-    else if(e.key>='1'&&e.key<='9'){const i=+e.key-1;if(S&&S.started&&i<PLOTS)onPlot(i);}});
-  addEventListener('resize',()=>{sizeFx();fitWorld();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.started){save();if(!S.paused&&!S.over&&!S.won&&!gachaOpen)togglePause(true);}}
-    else{last=0;if(S&&S.started)applyOffline();A.resume();}});
-  addEventListener('beforeunload',()=>{if(S&&S.started)save();});}
-
-function init(){loadBest();try{A.muted=localStorage.getItem('sunny_mute')==='1';}catch(e){}
-  sizeFx();S=fresh('normal');S.started=false;
-  buildPlots();fillOrders();renderTab();renderHud();renderCounts();syncCtrl();refreshBest();fitWorld();bind();
-  requestAnimationFrame(loop);}
-init();
-</script>
+  <script>window.GF_CONFIG = { SUPABASE_URL: '', SUPABASE_ANON_KEY: '', GOOGLE_REDIRECT: '' };</script>
 </body>
 </html>
