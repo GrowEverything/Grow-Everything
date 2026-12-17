@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# build output (GitHub Actions builds and deploys this automatically)
+dist/
+.vite/
+
+# logs and local files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.local

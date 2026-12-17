@@ -1,150 +1,16 @@
 <!doctype html>
 <html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <meta name="theme-color" content="#FFF7E6" />
-  <title>Grow Everything · ฟาร์มแสงตะวัน</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./app-zRaMhawg.js"></script>
-  <link rel="stylesheet" crossorigin href="./app-cByMGbPr.css">
-</head>
-<body>
-  <div id="game"></div>
-
-  <div id="hud" class="hud hidden">
-    <div class="chip brand"><span class="logo-mark">✦</span> GROW EVERYTHING</div>
-    <div class="chip player"><span class="avatar-dot"></span><b id="hudName">ชาวฟาร์ม</b><span id="hudLevel" class="tag">Lv.1</span></div>
-    <div class="chip coin"><span class="coin-icon"></span><b id="hudCoin">120</b></div>
-    <div class="xp-wrap"><span>XP</span><div class="xp"><i id="xpFill"></i></div><span id="xpText">0/100</span></div>
-    <div class="spacer"></div>
-    <div class="hud-actions">
-      <button class="icb" id="marketBtn" title="ตลาดกลาง" aria-label="ตลาดกลาง">M</button>
-      <button class="icb" id="orderBtn" title="ออเดอร์" aria-label="ออเดอร์">O</button>
-      <button class="icb" id="charBtn" title="แต่งตัว" aria-label="แต่งตัว">C</button>
-      <button class="icb" id="helpBtn" title="วิธีเล่น" aria-label="วิธีเล่น">?</button>
-      <button class="icb" id="sndBtn" title="เสียง" aria-label="เสียง">♪</button>
-    </div>
-  </div>
-
-  <div id="prompt" class="prompt"><kbd>E</kbd><span id="promptTxt">ปลูกผัก</span></div>
-  <div id="seedBar" class="seed-bar"></div>
-
-  <div id="loginOv" class="ov show">
-    <div class="card login-card">
-      <div class="login-art">
-        <img src="./farm-map.jpg" alt="ฟาร์มกลางแดดล้อมด้วยป่าเขียว" />
-        <span class="login-art-tag">GROW EVERYTHING</span>
-      </div>
-      <div class="login-body">
-        <h1>GROW EVERYTHING</h1>
-        <p class="sub">ฟาร์มแสงตะวัน · ปลูกผัก ลุ้นกาชา เปิดตลาดของคุณ</p>
-        <div class="divider"></div>
-        <button id="googleBtn" class="btn full primary">เข้าสู่ระบบด้วย Gmail</button>
-        <button id="demoBtn" class="btn full ghost">ลองเล่นโดยไม่ล็อกอิน</button>
-        <form id="demoForm" class="demo-form hidden">
-          <label class="lab" for="emailIn">อีเมลสำหรับทดลอง</label>
-          <input id="emailIn" type="email" placeholder="farmer@example.com" autocomplete="email" />
-          <input id="loginNameIn" maxlength="14" placeholder="ชื่อตัวละคร (ไม่บังคับ)" />
-          <button id="demoGo" type="button" class="btn primary full">เริ่มเล่น</button>
-        </form>
-        <p id="loginHint" class="hint">โหมดทดลองเซฟในเครื่องคุณ · ใส่ Supabase config เพื่อใช้ Gmail จริง</p>
-      </div>
-    </div>
-  </div>
-
-  <div id="createOv" class="ov">
-    <div class="card wide">
-      <h1 id="createTitle">สร้างตัวละคร</h1>
-      <p class="sub">ปรับแต่งให้เป็นคุณ ก่อนออกไปเดินเล่นในฟาร์ม</p>
-      <div class="divider"></div>
-      <div class="creator-row">
-        <div class="preview-col">
-          <div class="preview-frame"><canvas id="prevCv" width="192" height="288"></canvas><span class="preview-cap">พรีวิว</span></div>
-          <input id="nameIn" maxlength="14" placeholder="ชื่อตัวละคร" />
-          <div class="btn-row center">
-            <button id="turnBtn" class="btn small ghost">หมุนตัว</button>
-            <button id="randBtn" class="btn small ghost">สุ่มให้</button>
-          </div>
-        </div>
-        <div class="opts">
-          <span class="lab">ทรงผม</span><div id="hairRow" class="opt-row"></div>
-          <span class="lab">สีผม</span><div id="hairColRow" class="sw-row"></div>
-          <span class="lab">สีผิว</span><div id="skinRow" class="sw-row"></div>
-          <span class="lab">ชุด</span><div id="outRow" class="sw-row"></div>
-          <span class="lab">อุปกรณ์</span><div id="hatRow" class="opt-row"></div>
-          <span class="lab">หน้าตา</span><div id="faceRow" class="opt-row"></div>
-        </div>
-      </div>
-      <div class="divider"></div>
-      <div class="row-btns">
-        <button id="createClose" class="btn ghost hidden">ปิด</button>
-        <button id="enterBtn" class="btn primary">เข้าฟาร์ม</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="gachaOv" class="ov">
-    <div class="card gacha-card">
-      <h1>ตู้กาชาเมล็ด</h1>
-      <p class="sub">สุ่มเมล็ดใหม่ ๆ เพื่อปลูกในฟาร์มของคุณ</p>
-      <div class="divider"></div>
-      <canvas id="capCv" width="200" height="200"></canvas>
-      <div id="revName" class="rev-name">—</div>
-      <div id="revRar" class="rev-rarity">—</div>
-      <div id="revInfo" class="rev-info">กดสุ่มเพื่อเริ่มลุ้น</div>
-      <div class="odds">แครอท 50% · มะเขือเทศ 27% · สตรอว์เบอร์รี 15% · ข้าวโพด 6% · ฟักทองทอง 2%</div>
-      <div id="pityText" class="pity"></div>
-      <div class="divider"></div>
-      <div class="row-btns center"><button id="gPull" class="btn primary">สุ่ม (60)</button><button id="gClose" class="btn ghost">ปิด</button></div>
-    </div>
-  </div>
-
-  <div id="marketOv" class="ov">
-    <div class="card wide market-card">
-      <h1>ตลาดกลาง</h1>
-      <p class="sub">วางขายผลผลิต ลุ้นราคาดีจากชาวฟาร์มคนอื่น</p>
-      <div class="tabs">
-        <button class="tab on" data-tab="all">ของขาย</button>
-        <button class="tab" data-tab="mine">ของฉัน</button>
-        <button class="tab" data-tab="orders">ออเดอร์</button>
-      </div>
-      <div id="marketBody" class="market-body"></div>
-      <div class="divider"></div>
-      <div class="post-form">
-        <span class="lab">ตั้งขายของในสต็อก</span>
-        <select id="postItem"></select>
-        <input id="postQty" type="number" min="1" max="99" value="1" aria-label="จำนวน" />
-        <input id="postPrice" type="number" min="1" max="9999" value="12" aria-label="ราคา" />
-        <button id="postBtn" class="btn primary small">โพสต์</button>
-      </div>
-      <div class="row-btns end"><button id="marketClose" class="btn ghost">ปิด</button></div>
-    </div>
-  </div>
-
-  <div id="helpOv" class="ov">
-    <div class="card">
-      <h1>วิธีเล่น</h1>
-      <div class="divider"></div>
-      <ul class="help-list">
-        <li><b>เดิน</b> ด้วย WASD / ลูกศร / จอยมุมซ้าย</li>
-        <li><b>ทำ</b> ด้วย E, Space หรือปุ่มมุมขวาเมื่ออยู่ใกล้แปลง/ตู้/ร้าน/ตลาด</li>
-        <li>แปลงดิน: ปลูก → รดน้ำ (โตเร็วขึ้น 30%) → รอ → เก็บ</li>
-        <li>ตู้กาชาให้เมล็ดใหม่ เก็บเกี่ยวแล้วไปขายที่ร้านหรือตั้งขายในตลาด</li>
-        <li>ออเดอร์จ่ายราคาดีกว่าร้าน เปลี่ยนของได้เรื่อย ๆ</li>
-        <li>ข้อมูลเซฟอัตโนมัติ แม้ปิดเกมแล้วพืชยังโตต่อ</li>
-      </ul>
-      <div class="divider"></div>
-      <div class="row-btns end"><button id="helpClose" class="btn primary">เข้าใจแล้ว</button></div>
-    </div>
-  </div>
-
-  <div id="toasts" class="toasts"></div>
-  <div id="joy" class="joy"><div id="joyKnob" class="joy-knob"></div></div>
-  <button id="actBtn" class="act-btn">ทำ</button>
-
-  <script>window.GF_CONFIG = { SUPABASE_URL: '', SUPABASE_ANON_KEY: '', GOOGLE_REDIRECT: '' };</script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#141646" />
+    <meta name="description" content="Grow Everything — เกมปลูกต้นไม้ขำ ๆ ในสวนค่ายกลางคืน ปลูก รดน้ำ ผสมพันธุ์พืชสมมุติ แล้วสะสมให้ครบ 24 ชนิด" />
+    <title>Grow Everything — สวนค่ายกลางคืน</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

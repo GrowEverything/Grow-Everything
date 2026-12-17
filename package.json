@@ -1,0 +1,16 @@
+{
+  "name": "grow-everything",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5179",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5180"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
