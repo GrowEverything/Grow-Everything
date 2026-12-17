@@ -4,6 +4,7 @@ import { itemIcon } from './art/items';
 import { avatarSvg } from './art/avatar';
 import { capsuleMachineSvg, dockIcon, mixerMachineSvg, uiIcon } from './art/sprites';
 import { sceneBackgroundHtml } from './art/scene';
+import { artDefsHtml } from './art/v2/defs';
 import {
   CATEGORY_META, CROPS, CROPS_BY_CATEGORY, CROP_MAP, GACHA_COST, GACHA_POOLS, GACHA_TEN_COST, GACHA_TIER_RATES,
   HAIR_COLORS, HAIRSTYLES, ITEM_MAP, ITEMS, MACHINE_RECIPES, OUTFITS, OUTFIT_MAP, PITY_LIMIT, RARITY, SHIRT_COLORS,
@@ -190,6 +191,7 @@ const app = $('#app');
 
 app.innerHTML = `
   <div class="app-shell">
+    ${artDefsHtml()}
     ${sceneBackgroundHtml()}
     <header class="topbar" id="topbar"></header>
     <main class="layout">
