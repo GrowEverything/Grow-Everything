@@ -1,0 +1,15 @@
+{
+  "name": "Grow Everything — สวนค่ายกลางคืน",
+  "short_name": "Grow Everything",
+  "description": "ปลูกต้นไม้ขำ ๆ ผสมพันธุ์พืชสมมุติ แล้วสะสมให้ครบ 24 ชนิด",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1030",
+  "theme_color": "#141646",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
