@@ -20,16 +20,6 @@ export interface PlotState {
   needsWater: boolean;
 }
 
-export interface GuideState {
-  planted: boolean;
-  watered: boolean;
-  harvested: boolean;
-  sold: boolean;
-  gacha: boolean;
-  collection: boolean;
-  hidden: boolean;
-}
-
 export interface OutfitState {
   outfit: string;
   ownedOutfits: string[];
@@ -52,20 +42,10 @@ export interface GameState {
   outfit: OutfitState;
   gacha: { pity: number; pulls: number };
   merchantBought: Record<string, number>;
-  guide: GuideState;
   stats: { planted: number; watered: number; harvested: number; sold: number; coinsEarned: number; crafted: number };
   musicOn: boolean;
   lastSeen: number;
 }
-
-export const GUIDE_STEPS: { key: keyof Omit<GuideState, 'hidden'>; title: string; desc: string }[] = [
-  { key: 'planted', title: 'ปลูกพืชแรก', desc: 'คลิกแปลงว่างแล้วเลือกเมล็ด' },
-  { key: 'watered', title: 'รดน้ำให้ชุ่ม', desc: 'คลิกต้นไม้ที่อยากดื่มน้ำ' },
-  { key: 'harvested', title: 'เก็บเกี่ยวผลผลิต', desc: 'คลิกต้นไม้ที่สุกแล้ว' },
-  { key: 'sold', title: 'ขายที่ร้านรับซื้อ', desc: 'เปลี่ยนผลผลิตเป็นเหรียญ' },
-  { key: 'gacha', title: 'สุ่มตู้แคปซูลเมล็ด', desc: 'ลุ้นเมล็ดและไอเทมธีม' },
-  { key: 'collection', title: 'เปิดสมุดสะสม', desc: 'ดูความคืบหน้า 24 ชนิด' },
-];
 
 const emptyPlot = (now: number): PlotState => ({
   cropId: null, grownMs: 0, lastTick: now, waterCount: 0, needsWater: false,
@@ -89,7 +69,6 @@ export function createInitialState(now = Date.now()): GameState {
     },
     gacha: { pity: 0, pulls: 0 },
     merchantBought: {},
-    guide: { planted: false, watered: false, harvested: false, sold: false, gacha: false, collection: false, hidden: false },
     stats: { planted: 0, watered: 0, harvested: 0, sold: 0, coinsEarned: 0, crafted: 0 },
     musicOn: true,
     lastSeen: now,
@@ -174,12 +153,6 @@ export function normalizeState(raw: unknown, now = Date.now()): GameState {
     }
   }
   base.merchantBought = bought;
-
-  const gd = (r.guide && typeof r.guide === 'object' ? r.guide : {}) as Partial<GuideState>;
-  base.guide = {
-    planted: Boolean(gd.planted), watered: Boolean(gd.watered), harvested: Boolean(gd.harvested),
-    sold: Boolean(gd.sold), gacha: Boolean(gd.gacha), collection: Boolean(gd.collection), hidden: Boolean(gd.hidden),
-  };
 
   const st = (r.stats && typeof r.stats === 'object' ? r.stats : {}) as Partial<GameState['stats']>;
   base.stats = {
@@ -276,7 +249,6 @@ export function waterPlot(state: GameState, index: number, now = Date.now()): { 
   p.waterCount = Math.min(2, p.waterCount + 1);
   p.needsWater = false;
   p.lastTick = now;
-  state.guide.watered = true;
   state.stats.watered += 1;
   return { ok: true, waterCount: p.waterCount, cropId: p.cropId };
 }
@@ -325,7 +297,6 @@ export function plantSeed(state: GameState, index: number, seedId: string, itemI
   p.waterCount = 0;
   p.needsWater = true;
   state.stats.planted += 1;
-  state.guide.planted = true;
   return { ok: true, finalId, usedItem };
 }
 
@@ -422,7 +393,6 @@ function harvestWithSnapshot(state: GameState, index: number, now: number, rng: 
   p.waterCount = 0;
   p.needsWater = false;
   state.stats.harvested += 1;
-  state.guide.harvested = true;
   snapshot.delete(index);
 
   return {
@@ -475,7 +445,6 @@ export function sellProduce(state: GameState, cropId: string, count: number): { 
   state.coins += total;
   state.stats.sold += n;
   state.stats.coinsEarned += total;
-  state.guide.sold = true;
   return { ok: true, total, sold: n };
 }
 
@@ -536,7 +505,6 @@ export function pullGacha(state: GameState, count: 1 | 10, rng: () => number = M
     state.gacha.pulls += 1;
     results.push({ tier, kind: entry.kind, id: entry.id, qty: entry.qty, guaranteed });
   }
-  state.guide.gacha = true;
   return { ok: true, results, cost };
 }
 
@@ -665,13 +633,6 @@ export function equipTheme(state: GameState, itemId: string | null): ActionResul
 export function setLook(state: GameState, field: 'skin' | 'hair' | 'hairstyle' | 'shirt', value: number): void {
   const limits = { skin: SKIN_TONES.length, hair: HAIR_COLORS.length, hairstyle: HAIRSTYLES.length, shirt: SHIRT_COLORS.length };
   state.outfit[field] = Math.max(0, Math.min(limits[field] - 1, Math.floor(value)));
-}
-
-/* ---------------------------------- guide --------------------------------- */
-
-export function guideProgress(state: GameState): { done: number; total: number } {
-  const done = GUIDE_STEPS.filter((s) => state.guide[s.key]).length;
-  return { done, total: GUIDE_STEPS.length };
 }
 
 export function themeSourceCrop(itemId: string): string | null {

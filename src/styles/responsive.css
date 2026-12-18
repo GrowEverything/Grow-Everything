@@ -28,12 +28,6 @@
   .char-stage .avatar-svg { width: 112px; }
   .char-name { font-size: 14px; }
   .char-actions { margin-top: 6px; }
-  .guide-card { padding: 10px 10px 9px; }
-  .guide-bar { margin: 6px 2px 7px; }
-  .guide-step { padding: 4px 7px; gap: 6px; }
-  .guide-step:not(.is-current) .step-desc { display: none; }
-  .step-num { width: 19px; height: 19px; border-radius: 7px; }
-  .step-title { font-size: 12px; }
   .field-panel { padding: 10px 12px 8px; }
   .field-head { margin-bottom: 8px; }
   .plot { height: clamp(148px, 21.6vh, 190px); }
@@ -224,15 +218,12 @@
   .quick-btn:nth-child(5) .quick-meta { align-self: center; }
   .music-card { padding: 8px 10px; }
 
-  /* character + guide */
+  /* character */
   .character-card { padding: 10px 12px 12px; }
   .char-stage { min-height: 126px; margin: 0 auto 1px; }
   .char-stage .avatar-svg { width: 112px; }
   .char-name { font-size: 14px; }
   .char-actions { margin-top: 7px; }
-  .guide-card { padding: 11px 10px 10px; }
-  .guide-step { padding: 5px 7px; gap: 6px; }
-  .step-desc { font-size: 10px; }
 
   /* modals become bottom sheets */
   .modal-backdrop { padding: 0; align-items: flex-end; }

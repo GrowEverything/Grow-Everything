@@ -94,6 +94,7 @@ const PAINT: string[] = [
   L('i-cyan', '#ecfcff', '#7fe0f6', '#268fd0', 0.42),
   L('i-wood', '#e0a86a', '#a56a3c', '#5c3420', 0.46),
   L('i-bamboo', '#d4fbb8', '#6fd064', '#2a8650', 0.46),
+  L('i-wing', '#ffffff', '#edf6ff', '#b4d2f7', 0.5),
   L('i-moon', '#fffbe0', '#ffe08a', '#dfa23a', 0.44),
   L('i-sky', '#e6ffff', '#7fe8ff', '#3d7ff0', 0.42),
   lin('ge2-i-tail', 1, 1, 0, 0, [[0, '#ff4d4d', 0], [0.35, '#ff8a3d', 0.75], [0.7, '#ffcf5a', 0.95], [1, '#fff6c0', 1]]),

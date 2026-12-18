@@ -116,16 +116,6 @@ export function avatarSvg(look: AvatarLook, size = 220, uid = 'av', cls = ''): s
   /* ------------------------------- back layer ------------------------------ */
   let back = '';
 
-  if (theme === 'angelswings') {
-    const wing = (flip: 1 | -1) => `<g transform="${flip === -1 ? 'translate(220 0) scale(-1 1)' : ''}">
-      <path d="M72 174 C54 138 24 112 4 110 C11 122 9 134 2 146 C19 147 30 157 36 174 Z" fill="url(#${uid}-wing)" stroke="${INK}" stroke-width="5.4" stroke-linejoin="round"/>
-      <path d="M68 186 C48 168 25 163 8 172 C18 180 20 192 12 205 C29 201 42 209 48 224 Z" fill="url(#${uid}-wing)" stroke="${INK}" stroke-width="5.4" stroke-linejoin="round"/>
-      <path d="M70 198 C57 206 48 218 44 234 C57 230 68 222 76 210 Z" fill="url(#${uid}-wing)" stroke="${INK}" stroke-width="5.2" stroke-linejoin="round"/>
-      <path d="M18 124 C28 132 38 144 46 160 M24 170 C34 174 42 182 48 192 M46 202 C52 204 58 208 62 214" stroke="#9dbfe8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
-      <path d="M14 122 C20 120 26 120 32 124 M18 174 C24 172 30 172 36 176" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
-    </g>`;
-    back += wing(1) + wing(-1);
-  }
   if (theme === 'redscarf') {
     back += `<g>
       <path d="M86 180 C56 170 28 148 15 114 C13 107 22 103 28 110 C46 126 68 134 96 138 Z" fill="url(#${uid}-red)" stroke="${INK}" stroke-width="5.2" stroke-linejoin="round"/>
@@ -162,6 +152,17 @@ export function avatarSvg(look: AvatarLook, size = 220, uid = 'av', cls = ''): s
       <circle cx="164" cy="96" r="9" fill="${accent}" stroke="${INK}" stroke-width="4"/>
       <circle cx="161" cy="93" r="2.4" fill="#fff" opacity=".7"/>
     </g>`;
+  }
+  // Wings sit above the tail / long ponytail in the back layer so both sides stay visible on every outfit.
+  if (theme === 'angelswings') {
+    const wing = (flip: 1 | -1) => `<g transform="${flip === -1 ? 'translate(220 0) scale(-1 1)' : ''}">
+      <path d="M72 174 C54 138 24 112 4 110 C11 122 9 134 2 146 C19 147 30 157 36 174 Z" fill="url(#${uid}-wing)" stroke="${INK}" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M68 186 C48 168 25 163 8 172 C18 180 20 192 12 205 C29 201 42 209 48 224 Z" fill="url(#${uid}-wing)" stroke="${INK}" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M70 198 C57 206 48 218 44 234 C57 230 68 222 76 210 Z" fill="url(#${uid}-wing)" stroke="${INK}" stroke-width="5.2" stroke-linejoin="round"/>
+      <path d="M18 124 C28 132 38 144 46 160 M24 170 C34 174 42 182 48 192 M46 202 C52 204 58 208 62 214" stroke="#9dbfe8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M14 122 C20 120 26 120 32 124 M18 174 C24 172 30 172 36 176" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+    </g>`;
+    back += wing(1) + wing(-1);
   }
 
   /* ------------------------------ body layer ------------------------------- */

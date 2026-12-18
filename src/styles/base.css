@@ -62,7 +62,7 @@
   --cream: #fff6e2;
   --text: #f3eeff;
   --muted: #b9b4dd;
-  --muted-2: #8f8bbd;
+  --muted-2: #a09cd0;
   --gold: #ffd24d;
   --gold-deep: #ffb13d;
   --coral: #ff7e9a;
@@ -105,6 +105,7 @@ em { font-style: normal; }
 
 .ui-icon { flex: none; color: currentColor; }
 .crop-icon, .item-icon, .avatar-svg { flex: none; height: auto; }
+.crop-icon, .item-icon { overflow: visible; }
 .crop-icon.silhouette { filter: brightness(0) invert(0.92); opacity: 0.2; }
 
 /* scrollbars */

@@ -11,8 +11,8 @@ import {
   SKIN_TONES, THEME_ITEMS, combosForSeed, type Category, type CropDef, type GachaEntry, type Rarity,
 } from './game/data';
 import {
-  GUIDE_STEPS, adjacentPreview, buyMerchantOffer, buyOutfit, createInitialState, equipOutfit, equipTheme,
-  gachaEntryChance, gachaPityLeft, getMerchantOffers, growMsOf, guideProgress, harvestAll, harvestPlot, isRipe,
+  adjacentPreview, buyMerchantOffer, buyOutfit, createInitialState, equipOutfit, equipTheme,
+  gachaEntryChance, gachaPityLeft, getMerchantOffers, growMsOf, harvestAll, harvestPlot, isRipe,
   isThirsty, loadState, machineCombine, merchantCycle, merchantRemaining, msToNextRotation, plantSeed, progressOf,
   pullGacha, ripeIndexes, saveState, sellProduce, setLook, specialUseText, stageOf, themeSourceCrop, thirstyIndexes,
   tick, totalProduce, waterAll, waterPlot, type GameState, type GachaResult, type HarvestReport, type MerchantOffer,
@@ -26,7 +26,6 @@ audio.musicOn = state.musicOn;
 
 type ModalName = 'plant' | 'gacha' | 'machine' | 'merchant' | 'sell' | 'collection' | 'wardrobe' | 'help' | 'bag';
 type CollTab = 'all' | Category;
-type GuideKey = (typeof GUIDE_STEPS)[number]['key'];
 interface DiscoveryInfo { cropId: string; unlockedTheme: string | null }
 
 const ui = {
@@ -197,7 +196,6 @@ app.innerHTML = `
     <main class="layout">
       <aside class="col-left">
         <section class="panel character-card" id="characterCard" aria-label="ตัวละครของฉัน"></section>
-        <section class="panel guide-card" id="guideCard" aria-label="ไกด์มือใหม่"></section>
       </aside>
       <section class="col-center">
         <section class="panel field-panel" id="fieldPanel" aria-label="ทุ่งปลูก"></section>
@@ -205,6 +203,11 @@ app.innerHTML = `
       <aside class="col-right">
         <section class="panel menu-card" id="menuPanel" aria-label="เมนูลัด"></section>
         <section class="panel music-card" id="musicCard" aria-label="เสียงเพลง"></section>
+        <button class="panel help-strip" data-action="open" data-modal="help" aria-label="ช่วยเหลือและตั้งค่า">
+          <span class="help-strip-ic">${uiIcon('help', 16)}</span>
+          <span class="help-strip-text"><b>ช่วยเหลือ &amp; ตั้งค่า</b><span>วิธีเล่น · เริ่มเกมใหม่</span></span>
+          ${uiIcon('arrowRight', 15)}
+        </button>
       </aside>
     </main>
     <div id="overlayRoot"></div>
@@ -235,9 +238,6 @@ function renderTopbar(): void {
       <button class="icon-btn" data-action="toggle-music" aria-label="${state.musicOn ? 'ปิดเสียง' : 'เปิดเสียง'}" title="${state.musicOn ? 'ปิดเสียง' : 'เปิดเสียง'}">
         ${uiIcon(state.musicOn ? 'soundOn' : 'soundOff', 22)}
       </button>
-      <button class="icon-btn" data-action="open" data-modal="help" aria-label="วิธีเล่นและข้อมูลเกม" title="วิธีเล่น">
-        ${uiIcon('help', 22)}
-      </button>
     </div>`;
 }
 
@@ -261,44 +261,6 @@ function renderCharacter(): void {
     </div>`;
 }
 
-function renderGuide(): void {
-  const el = $('#guideCard');
-  if (!el) return;
-  if (state.guide.hidden) {
-    el.innerHTML = `
-      <div class="guide-mini">
-        <span class="eyebrow">${uiIcon('star', 14)} ไกด์มือใหม่</span>
-        <span class="guide-mini-text">ซ่อนไกด์ไว้แล้ว</span>
-        <button class="btn btn-glass btn-xs" data-action="guide-show">แสดงไกด์</button>
-      </div>`;
-    return;
-  }
-  const { done, total } = guideProgress(state);
-  const current = GUIDE_STEPS.find((s) => !state.guide[s.key]);
-  el.innerHTML = `
-    <div class="guide-head">
-      <div>
-        <span class="eyebrow">${uiIcon('star', 14)} ไกด์มือใหม่</span>
-        <div class="guide-count">ทำสำเร็จ <b>${done}</b> / ${total} ขั้น</div>
-      </div>
-      <button class="guide-hide" data-action="guide-hide" title="ซ่อนไกด์">ซ่อน</button>
-    </div>
-    <div class="guide-bar"><span style="width:${(done / total) * 100}%"></span></div>
-    <div class="guide-steps">
-      ${GUIDE_STEPS.map((s, i) => {
-        const isDone = state.guide[s.key];
-        const isCurrent = current?.key === s.key;
-        return `<button class="guide-step ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" data-action="guide-step" data-step="${s.key}">
-          <span class="step-num">${isDone ? uiIcon('check', 13) : i + 1}</span>
-          <span class="step-text">
-            <span class="step-title">${s.title}${isCurrent ? '<span class="step-go">ทำเลย!</span>' : ''}</span>
-            <span class="step-desc">${s.desc}</span>
-          </span>
-        </button>`;
-      }).join('')}
-    </div>`;
-}
-
 function plotCropSvg(cropId: string, stage: 0 | 1 | 2 | 3): string {
   return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${cropArt(cropId, stage)}</svg>`;
 }
@@ -306,12 +268,11 @@ function plotCropSvg(cropId: string, stage: 0 | 1 | 2 | 3): string {
 function plotHtml(index: number): string {
   const p = state.plots[index];
   if (!p.cropId) {
-    const hint = !state.guide.planted && index === 0 && !state.plots.some((x) => x.cropId);
-    return `<button class="plot plot-empty ${hint ? 'is-hint' : ''}" data-action="plot" data-index="${index}" aria-label="แปลงที่ ${index + 1} ว่าง คลิกเพื่อปลูก">
+    return `<button class="plot plot-empty" data-action="plot" data-index="${index}" aria-label="แปลงที่ ${index + 1} ว่าง คลิกเพื่อปลูก">
       <span class="plot-num">${index + 1}</span>
       <span class="plot-turf"></span>
       <span class="empty-plus">${uiIcon('sprout', 38)}</span>
-      <span class="empty-label">${hint ? 'เริ่มปลูกตรงนี้!' : 'คลิกเพื่อปลูก'}</span>
+      <span class="empty-label">คลิกเพื่อปลูก</span>
     </button>`;
   }
   const crop = CROP_MAP[p.cropId];
@@ -436,7 +397,6 @@ function renderMusicCard(): void {
 function renderHud(): void {
   renderTopbar();
   renderCharacter();
-  renderGuide();
   renderField();
   renderMenu();
 }
@@ -494,7 +454,6 @@ function openModal(name: ModalName, plotIndex?: number): void {
   if (name === 'merchant') ui.merchantCycle = merchantCycle();
   if (name === 'help') ui.helpResetArmed = false;
   if (name === 'collection') {
-    state.guide.collection = true;
     const disc = CROPS.find((c) => state.discovered.includes(c.id));
     if (!state.discovered.includes(ui.collection.selectedId)) ui.collection.selectedId = disc?.id ?? 'carrot';
     saveState(state);
@@ -528,8 +487,9 @@ function buildModal(name: ModalName): string {
     case 'sell': return modalSellHtml();
     case 'collection': return modalCollectionHtml();
     case 'wardrobe': return modalWardrobeHtml();
-    case 'help': return modalHelpHtml();
     case 'bag': return modalBagHtml();
+    case 'help': return modalHelpHtml();
+    default: return '';
   }
 }
 
@@ -601,7 +561,7 @@ function modalPlantHtml(): string {
       <span class="seed-art">${cropIcon(s.id, 58)}</span>
       <span class="seed-info">
         <b class="seed-name">${c.name}</b>
-        <span class="seed-meta">${tag} · โต ${c.growSec} วิ · ขาย ${c.sell}</span>
+        <span class="seed-meta">${tag} · โต&nbsp;${c.growSec}&nbsp;วิ · ขาย&nbsp;${c.sell}</span>
       </span>
       <span class="seed-count">×${s.count}</span>
     </button>`;
@@ -785,7 +745,7 @@ function modalGachaHtml(): string {
               <span class="price-tag">${uiIcon('coin', 16)} ${GACHA_TEN_COST}</span>
             </button>
           </div>
-          ${!can1 ? `<p class="gacha-poor-note">${uiIcon('info', 14)} เหรียญยังไม่พอ ลองขายผลผลิตที่ร้านรับซื้อหรือทำตามไกด์ก่อนนะ</p>` : ''}
+          ${!can1 ? `<p class="gacha-poor-note">${uiIcon('info', 14)} เหรียญยังไม่พอ ลองขายผลผลิตที่ร้านรับซื้อก่อนนะ</p>` : ''}
         </div>
       </div>
       <div class="gacha-result-zone">${zone}</div>
@@ -923,7 +883,7 @@ function offerCardHtml(offer: MerchantOffer, cycle: number, index: number): stri
       ${soldOut
         ? `<span class="offer-sold">${uiIcon('check', 16)} ซื้อครบแล้ว</span>`
         : `<button class="btn btn-primary btn-md offer-buy ${poor ? 'is-poor' : ''}" data-action="merchant-buy" data-slot="${offer.slot}">
-            <span>${uiIcon('cart', 16)} ซื้อ</span><span class="offer-price">${uiIcon('coin', 15)} ${offer.price}</span>
+            <span class="offer-buy-main">${uiIcon('cart', 16)} ซื้อ</span><span class="offer-price">${uiIcon('coin', 15)} ${offer.price}</span>
           </button>`}
     </div>
   </article>`;
@@ -1195,29 +1155,24 @@ function modalWardrobeHtml(): string {
 
 /* ================================ help modal =============================== */
 
-function helpStepDetail(key: GuideKey): string {
-  switch (key) {
-    case 'planted': return 'คลิกแปลงว่าง เลือกเมล็ดในกระเป๋า แล้วกด “ปลูกเลย!” ถ้ามีของวิเศษหรือไอเทมธีมจะเลือกใส่ร่วมตอนนี้ก็ได้';
-    case 'watered': return 'ต้นไม้ต้องรดน้ำ 2 ครั้ง: ครั้งแรกหลังปลูก แล้วพอโตได้ครึ่งทางจะหิวน้ำอีกครั้ง ค่อยรดครั้งที่ 2 จากนั้นรอสุกได้เลย';
-    case 'harvested': return 'คลิกต้นที่สุกหรือกด “เก็บทั้งหมด” จะได้ผลผลิต เมล็ดคืน (พืชสวน 35% / พืชผสม 25%) และลุ้นเมล็ดกลายพันธุ์ถ้าปลูกชิดกัน';
-    case 'sold': return 'เปิดร้านรับซื้อ ขายผลผลิตเป็นเหรียญ เอาเหรียญไปสุ่มตู้หรือซื้อของจากพ่อค้าเร่ต่อได้เลย';
-    case 'gacha': return 'สุ่มครั้งละ 50 เหรียญ หรือ 10 ครั้ง 450 เหรียญ (ประหยัด 50) ถ้าสุ่ม 10 ครั้งแล้วยังไม่ได้ “หายาก” ขึ้นไป ครั้งสุดท้ายจะการันตีให้';
-    case 'collection': return 'เปิดสมุดสะสม ดูได้ครบ 24 ช่อง แบ่งเป็นพืชสวน 8 / พืชผสม 8 / พืชสมมุติ 8 พร้อมสูตรว่าได้มาอย่างไร';
-  }
-}
-
 function modalHelpHtml(): string {
-  const stepIcons: Record<GuideKey, string> = { planted: 'sprout', watered: 'drop', harvested: 'basket', sold: 'coin', gacha: 'capsule', collection: 'book' };
-  const { done, total } = guideProgress(state);
-  const steps = GUIDE_STEPS.map((s, i) => `<div class="help-step ${state.guide[s.key] ? 'is-done' : ''}">
-    <span class="help-step-num">${state.guide[s.key] ? uiIcon('check', 14) : i + 1}</span>
-    <div class="help-step-text"><b>${s.title}</b><span>${helpStepDetail(s.key)}</span></div>
-    <span class="help-step-ic">${uiIcon(stepIcons[s.key], 22)}</span>
+  const quickStart = [
+    { icon: 'sprout', title: 'ปลูกพืชแรก', text: 'คลิกแปลงว่าง เลือกเมล็ดในกระเป๋า แล้วกด “ปลูกเลย!” ถ้ามีของวิเศษหรือไอเทมธีมจะเลือกใส่ร่วมตอนนี้ก็ได้' },
+    { icon: 'drop', title: 'รดน้ำให้ชุ่ม', text: 'ต้นไม้ต้องรดน้ำ 2 ครั้ง: ครั้งแรกหลังปลูก แล้วพอโตได้ครึ่งทางจะหิวน้ำอีกครั้ง ค่อยรดครั้งที่ 2 จากนั้นรอสุกได้เลย' },
+    { icon: 'basket', title: 'เก็บเกี่ยวผลผลิต', text: 'คลิกต้นที่สุกหรือกด “เก็บทั้งหมด” จะได้ผลผลิต เมล็ดคืน (พืชสวน 35% / พืชผสม 25%) และลุ้นเมล็ดกลายพันธุ์ถ้าปลูกชิดกัน' },
+    { icon: 'coin', title: 'ขายที่ร้านรับซื้อ', text: 'เปิดร้านรับซื้อ ขายผลผลิตเป็นเหรียญ เอาเหรียญไปสุ่มตู้หรือซื้อของจากพ่อค้าเร่ต่อได้เลย' },
+    { icon: 'capsule', title: 'สุ่มตู้แคปซูลเมล็ด', text: 'สุ่มครั้งละ 50 เหรียญ หรือ 10 ครั้ง 450 เหรียญ (ประหยัด 50) ถ้าสุ่ม 10 ครั้งแล้วยังไม่ได้ “หายาก” ขึ้นไป ครั้งสุดท้ายจะการันตีให้' },
+    { icon: 'book', title: 'เปิดสมุดสะสม', text: 'ดูได้ครบ 24 ช่อง แบ่งเป็นพืชสวน 8 / พืชผสม 8 / พืชสมมุติ 8 พร้อมสูตรว่าได้มาอย่างไร' },
+  ];
+  const steps = quickStart.map((s, i) => `<div class="help-step">
+    <span class="help-step-num">${i + 1}</span>
+    <div class="help-step-text"><b>${s.title}</b><span>${s.text}</span></div>
+    <span class="help-step-ic">${uiIcon(s.icon, 22)}</span>
   </div>`).join('');
 
-  return `${modalHeadHtml('ช่วยเหลือ & ข้อมูลเกม', 'help', 'เล่นยังไงให้สนุก', 'สรุปวิธีเล่น สูตรผสม และข้อมูลต้นแบบเฟส 1 แบบอ่านจบในหน้าเดียว', `<span class="head-chip">${uiIcon('star', 15)} ไกด์ ${done}/${total}</span>`)}
+  return `${modalHeadHtml('ช่วยเหลือ & ข้อมูลเกม', 'help', 'เล่นยังไงให้สนุก', 'สรุปวิธีเล่น สูตรผสม และข้อมูลต้นแบบเฟส 1 แบบอ่านจบในหน้าเดียว')}
     <div class="modal-body help-body">
-      <h3 class="help-h3">${uiIcon('sprout', 18)} เริ่มต้นใน 6 ขั้น</h3>
+      <h3 class="help-h3">${uiIcon('sprout', 18)} วิธีเล่นเร็ว ๆ</h3>
       <div class="help-step-list">${steps}</div>
 
       <h3 class="help-h3">${uiIcon('sparkle', 18)} ผสมพันธุ์พืชได้ 3 วิธี</h3>
@@ -1439,7 +1394,7 @@ function handleGachaPull(mode: 1 | 10): void {
   const cost = mode === 1 ? GACHA_COST : GACHA_TEN_COST;
   if (state.coins < cost) {
     audio.sfx('error');
-    toast(`เหรียญไม่พอ ต้องใช้ ${cost} เหรียญ (มีอยู่ ${state.coins}) — ลองขายผลผลิตหรือทำตามไกด์ก่อนนะ`, { kind: 'error', ms: 3000 });
+    toast(`เหรียญไม่พอ ต้องใช้ ${cost} เหรียญ (มีอยู่ ${state.coins}) — ลองขายผลผลิตก่อนนะ`, { kind: 'error', ms: 3000 });
     return;
   }
   const res = pullGacha(state, mode, Math.random);
@@ -1541,42 +1496,6 @@ function handleAction(action: string, el: HTMLElement): void {
       renderTopbar();
       renderMusicCard();
       toast(state.musicOn ? 'เปิดเพลงค่ายกลางคืนแล้ว ♪' : 'ปิดเสียงแล้ว', { kind: 'info', icon: state.musicOn ? 'soundOn' : 'soundOff', ms: 1600 });
-      return;
-    }
-    case 'guide-hide':
-      state.guide.hidden = true;
-      saveState(state);
-      audio.sfx('click');
-      renderGuide();
-      toast('ซ่อนไกด์ไว้แล้ว กด “แสดงไกด์” ในการ์ดซ้ายมือได้ตลอดนะ', { kind: 'info', ms: 2200 });
-      return;
-    case 'guide-show':
-      state.guide.hidden = false;
-      saveState(state);
-      audio.sfx('click');
-      renderGuide();
-      return;
-    case 'guide-step': {
-      const key = el.dataset.step as GuideKey;
-      if (key === 'planted') {
-        const empty = state.plots.findIndex((p) => !p.cropId);
-        if (empty < 0) {
-          audio.sfx('error');
-          toast('แปลงเต็มทั้ง 8 ช่องแล้ว! เก็บเกี่ยวหรือรอต้นเดิมก่อนนะ', { kind: 'info', icon: 'sprout' });
-          return;
-        }
-        if (!plantableSeeds().length) {
-          audio.sfx('click');
-          toast('ไม่มีเมล็ดในกระเป๋าแล้ว ไปสุ่มตู้แคปซูลหรือแวะร้านพ่อค้าเร่ก่อนนะ', { kind: 'info', icon: 'capsule' });
-          openModal('gacha');
-          return;
-        }
-        openModal('plant', empty);
-      } else if (key === 'watered') doWaterAll();
-      else if (key === 'harvested') doHarvestAll();
-      else if (key === 'sold') openModal('sell');
-      else if (key === 'gacha') openModal('gacha');
-      else if (key === 'collection') openModal('collection');
       return;
     }
     case 'plot': {
@@ -2021,11 +1940,3 @@ function liveTick(): void {
 renderHud();
 lastCycle = merchantCycle();
 window.setInterval(liveTick, 250);
-
-if (!state.guide.planted && state.stats.planted === 0) {
-  window.setTimeout(() => {
-    if (!ui.activeModal && !ui.discoveryQueue.length) {
-      toast('ยินดีต้อนรับสู่ Grow Everything! เริ่มจากคลิกแปลงที่ 1 แล้วเลือกเมล็ดลงดินได้เลย', { kind: 'info', icon: 'sprout', ms: 4200 });
-    }
-  }, 450);
-}
